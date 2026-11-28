@@ -46,7 +46,9 @@ def fetch_season_data(season: str = CURRENT_SEASON, league: str = "Premier Leagu
 
 
 def update_live_season_pipeline(
-    season: str = CURRENT_SEASON, league: str = "Premier League"
+    season: str = CURRENT_SEASON,
+    league: str = "Premier League",
+    force: bool = False,
 ) -> dict[str, object]:
     """Stiahne najnovšie výsledky, očistí ich a prepočíta Elo, Glicko a Glicko-2 pre zvolenú ligu."""
     ensure_directories()
@@ -54,6 +56,7 @@ def update_live_season_pipeline(
     if not code:
         return {
             "success": False,
+            "updated": False,
             "message": f"Sezóna '{season}' nemá priradený kód v konfigurácii.",
         }
 
@@ -64,10 +67,21 @@ def update_live_season_pipeline(
     # 1. Stiahnutie z internetu
     try:
         content = fetch_season_data(season, league=league)
+        outputs_ready = all(
+            paths[k].exists()
+            for k in ("matches_csv", "rating_history_csv", "current_ratings_csv", "rating_metadata_json")
+        )
+        if not force and outputs_ready and raw_file.exists() and raw_file.read_bytes() == content:
+            return {
+                "success": True,
+                "updated": False,
+                "message": "Dáta sú už aktuálne.",
+            }
         test_df = pd.read_csv(io.BytesIO(content), encoding="latin-1")
         if not {"HomeTeam", "AwayTeam", "FTR"}.issubset(test_df.columns):
             return {
                 "success": False,
+                "updated": False,
                 "message": "Stiahnutý súbor neobsahuje očakávanú štruktúru futbalových dát.",
             }
         if raw_file.exists():
@@ -79,11 +93,13 @@ def update_live_season_pipeline(
     except urllib.error.URLError as e:
         return {
             "success": False,
+            "updated": False,
             "message": f"Chyba pripojenia k football-data.co.uk: {e.reason}",
         }
     except Exception as e:
         return {
             "success": False,
+            "updated": False,
             "message": f"Nepodarilo sa stiahnuť dáta: {e}",
         }
 
@@ -131,6 +147,7 @@ def update_live_season_pipeline(
 
         return {
             "success": True,
+            "updated": True,
             "message": (
                 f"Dáta boli úspešne stiahnuté a prepočítané! "
                 f"V sezóne {season} je k {last_date} odohratých {matches_count} zápasov."

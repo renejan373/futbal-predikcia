@@ -6,7 +6,10 @@ Spustenie:
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
+import threading
+import time
 
 import altair as alt
 import pandas as pd
@@ -19,17 +22,9 @@ except ImportError:
 
 alt.data_transformers.disable_max_rows()
 
-import importlib
-
 import src.config as _config_mod
-import src.prepare as _prepare_mod
-import src.evaluate_ratings as _eval_mod
 import src.injuries as _injuries_mod
 import src.dennik as _dennik_mod
-import src.updater as _updater_mod
-
-for _mod in (_config_mod, _prepare_mod, _eval_mod, _injuries_mod, _dennik_mod, _updater_mod):
-    importlib.reload(_mod)
 
 CURRENT_SEASON = _config_mod.CURRENT_SEASON
 LEAGUES = _config_mod.LEAGUES
@@ -39,7 +34,6 @@ get_team_logo_data_uri = _injuries_mod.get_team_logo_data_uri
 get_player_photo_data_uri = _injuries_mod.get_player_photo_data_uri
 fetch_live_injuries_by_league = _injuries_mod.fetch_live_injuries_by_league
 load_injuries_by_league = _injuries_mod.load_injuries_by_league
-update_live_season_pipeline = _updater_mod.update_live_season_pipeline
 INITIAL_BALANCE = _dennik_mod.INITIAL_BALANCE
 TIP_LABELS = _dennik_mod.TIP_LABELS
 TIP_OPTIONS = _dennik_mod.TIP_OPTIONS
@@ -99,7 +93,7 @@ def load_cached_injuries() -> tuple[str, dict[str, dict[str, pd.DataFrame]]]:
 
 
 @st.cache_data(ttl=600)
-def load_data(league: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
+def load_ratings(league: str) -> pd.DataFrame:
     paths = get_league_paths(league)
     if not paths["current_ratings_csv"].exists():
         st.error(
@@ -109,12 +103,73 @@ def load_data(league: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, di
         st.stop()
     ratings = pd.read_csv(paths["current_ratings_csv"], parse_dates=["as_of_date"])
     ratings["season"] = ratings["season"].astype(str)
+    return ratings
+
+
+@st.cache_data(ttl=600)
+def load_history(league: str) -> pd.DataFrame:
+    paths = get_league_paths(league)
     history = pd.read_csv(paths["rating_history_csv"], parse_dates=["date"])
     history["season"] = history["season"].astype(str)
+    return history
+
+
+@st.cache_data(ttl=600)
+def load_matches(league: str) -> pd.DataFrame:
+    paths = get_league_paths(league)
     matches = pd.read_csv(paths["matches_csv"], parse_dates=["date"])
     matches["season"] = matches["season"].astype(str)
-    metadata = json.loads(paths["rating_metadata_json"].read_text(encoding="utf-8"))
-    return ratings, history, matches, metadata
+    return matches
+
+
+@st.cache_data(ttl=600)
+def load_metadata(league: str) -> dict:
+    paths = get_league_paths(league)
+    return json.loads(paths["rating_metadata_json"].read_text(encoding="utf-8"))
+
+
+def load_data(league: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
+    return (
+        load_ratings(league),
+        load_history(league),
+        load_matches(league),
+        load_metadata(league),
+    )
+
+
+@st.cache_resource
+def _bg_sync_registry() -> dict:
+    return {"lock": threading.Lock(), "last_checked": {}, "inflight": set()}
+
+
+def _schedule_league_sync(league: str, min_interval_sec: int = 1800) -> None:
+    """Spustí neblokujúcu kontrolu aktualizácie iba pre aktuálnu ligu na pozadí."""
+    reg = _bg_sync_registry()
+    now = time.monotonic()
+    with reg["lock"]:
+        last = reg["last_checked"].get(league, 0.0)
+        if league in reg["inflight"] or (now - last) < min_interval_sec:
+            return
+        reg["inflight"].add(league)
+
+    def _worker() -> None:
+        try:
+            from src.updater import update_live_season_pipeline
+
+            res = update_live_season_pipeline(CURRENT_SEASON, league=league)
+            if res.get("success") and res.get("updated"):
+                load_ratings.clear()
+                load_history.clear()
+                load_matches.clear()
+                load_metadata.clear()
+        except Exception:
+            pass
+        finally:
+            with reg["lock"]:
+                reg["last_checked"][league] = time.monotonic()
+                reg["inflight"].discard(league)
+
+    threading.Thread(target=_worker, daemon=True).start()
 
 
 def recent_results(matches: pd.DataFrame, season: str, team: str, limit: int = 5) -> list[str]:
@@ -654,17 +709,6 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    if "startup_synced" not in st.session_state:
-        st.session_state["startup_synced"] = True
-        with st.spinner("Aktualizujem najnovšie štatistiky a ratingy..."):
-            any_ok = False
-            for lg in LEAGUES:
-                res = update_live_season_pipeline(CURRENT_SEASON, league=lg)
-                if res["success"]:
-                    any_ok = True
-            if any_ok:
-                st.cache_data.clear()
-
     if "dennik_state" not in st.session_state:
         st.session_state["dennik_state"] = {
             "v": 2,
@@ -753,7 +797,8 @@ def main() -> None:
         if active_league not in league_names:
             active_league = league_names[0]
 
-    ratings, history, matches, metadata = load_data(active_league)
+    ratings = load_ratings(active_league)
+    _schedule_league_sync(active_league)
 
     available_seasons = sorted(ratings["season"].unique(), reverse=True)
     season = CURRENT_SEASON if CURRENT_SEASON in available_seasons else available_seasons[0]
@@ -822,6 +867,7 @@ def main() -> None:
     probs = all_preds[selected_system]
 
     if active_section == "⚽ Predikcia":
+        matches = load_matches(active_league)
         home_logo_uri = get_team_logo_data_uri(home)
         away_logo_uri = get_team_logo_data_uri(away)
         home_logo_html = (
@@ -991,6 +1037,7 @@ def main() -> None:
             )
 
     elif active_section == "📊 Rebríček":
+        matches = load_matches(active_league)
         st.subheader(f"Rebríček sily tímov – {active_league} ({season})")
         rank_by = (
             st.segmented_control(
@@ -1215,12 +1262,14 @@ def main() -> None:
                 f"Pri vypadnutých tímoch je čiara v sezóne mimo {active_league} prerušená."
             )
             st.caption(mode_note)
+            history = load_history(active_league) if len(seasons_in_range) == 1 else pd.DataFrame()
             comp_charts = build_rating_comparison_chart(
                 ratings, history, selected_teams, seasons_in_range, selected_system=chart_system, is_dark=is_dark
             )
             for ch in comp_charts:
                 st.altair_chart(ch, use_container_width=True, theme=None)
 
+        metadata = load_metadata(active_league)
         st.divider()
         st.subheader(f"Presnosť na sezóne {metadata['test_season']}")
         c_bg = "rgba(21,31,50,0.85)" if is_dark else "#ffffff"
@@ -1267,7 +1316,7 @@ def main() -> None:
             or league_options[0]
         )
 
-        lg_ratings, _, _, _ = load_data(selected_league)
+        lg_ratings = load_ratings(selected_league)
         lg_seasons = sorted(lg_ratings["season"].unique(), reverse=True)
         lg_season = CURRENT_SEASON if CURRENT_SEASON in lg_seasons else lg_seasons[0]
         all_league_clubs = sorted(lg_ratings[lg_ratings["season"] == lg_season]["team"].unique())
@@ -1341,6 +1390,10 @@ def main() -> None:
             m_cols[2].metric("Suspendovaní / trest", n_susp)
 
             st.markdown("")
+            player_names = [str(r) for r in club_df["Hráč"].tolist()]
+            if player_names:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as photo_ex:
+                    list(photo_ex.map(get_player_photo_data_uri, player_names))
             card_cols = st.columns(2)
             for idx, (_, row) in enumerate(club_df.iterrows()):
                 col = card_cols[idx % 2]
@@ -1403,8 +1456,7 @@ def main() -> None:
         if tips:
             matches_by_lg: dict[str, pd.DataFrame] = {}
             for lg in {t.get("league") for t in tips if t.get("league") in LEAGUES and t.get("actual_ftr") is None}:
-                _, _, lg_matches, _ = load_data(lg)
-                matches_by_lg[lg] = lg_matches
+                matches_by_lg[lg] = load_matches(lg)
             tips, changed = resolve_journal_tips(tips, matches_by_lg, state=dennik_state)
             if changed:
                 st.session_state["dennik_ls_dirty"] = True
