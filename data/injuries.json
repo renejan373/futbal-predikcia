@@ -20,8 +20,8 @@
           "injured_on": "November 2026",
           "duration": "V štádiu vyšetrení (MRI)",
           "expected_return": "Neurčený",
-          "context": "V zápase (Premier League vs. Newcastle 2:2)",
-          "status": "Mimo hry"
+          "context": "V zápase (Premier League: Arsenal – Newcastle 2:2)",
+          "status": "Otázny štart"
         },
         {
           "player": "Martin Zubimendi",
@@ -30,7 +30,7 @@
           "injured_on": "November 2026",
           "duration": "Cca 4 týždne",
           "expected_return": "13. 12. 2026",
-          "context": "Reprezentačný zraz (Španielsko)",
+          "context": "V zápase (Liga národov UEFA: Anglicko – Španielsko 3:2)",
           "status": "Mimo hry"
         },
         {
@@ -40,7 +40,7 @@
           "injured_on": "Október 2026",
           "duration": "Cca 8 týždňov",
           "expected_return": "20. 12. 2026",
-          "context": "V zápase (Liga majstrov vs. Bayern Mníchov)",
+          "context": "V zápase (Liga majstrov: Arsenal – Bayern Mníchov)",
           "status": "Mimo hry"
         }
       ],
@@ -53,7 +53,7 @@
           "duration": "Cca 4 dní",
           "expected_return": "28. 11. 2026",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Matteo Ruggeri",
@@ -85,7 +85,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Alex Toth",
@@ -117,7 +117,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Aaron Hickey",
@@ -127,7 +127,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Joshua Dasilva",
@@ -184,7 +184,7 @@
         {
           "player": "Stefanos Tzimas",
           "position": "Útočník",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "1 týždeň",
           "expected_return": "02. 12. 2026",
@@ -199,7 +199,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Chelsea": [
@@ -211,7 +211,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Mykhaylo Mudryk",
@@ -283,7 +283,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Ephron Mason-Clark",
@@ -399,7 +399,7 @@
           "duration": "Cca 5 dní",
           "expected_return": "29. 11. 2026",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Hull": [
@@ -411,7 +411,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Charlie Hughes",
@@ -421,7 +421,7 @@
           "duration": "Cca 5 dní",
           "expected_return": "29. 11. 2026",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Ilyas Ansah",
@@ -463,7 +463,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Sammie Szmodics",
@@ -473,7 +473,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Leeds": [
@@ -502,7 +502,7 @@
         {
           "player": "Giovanni Leoni",
           "position": "Obranca",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 6 týždňov",
           "expected_return": "02. 01. 2027",
@@ -516,7 +516,7 @@
           "injured_on": "Apríl 2026",
           "duration": "Cca 9 mesiacov",
           "expected_return": "02. 01. 2027",
-          "context": "V zápase / dlhodobá absencia (apríl 2026)",
+          "context": "V zápase (Liga majstrov: Liverpool – PSG 0:2, 14. 04. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -606,7 +606,7 @@
         {
           "player": "Manuel Ugarte",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 4 mesiace",
           "expected_return": "03. 04. 2027",
@@ -623,7 +623,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Joelinton",
@@ -727,7 +727,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Tottenham": [
@@ -739,7 +739,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Tosin Adarabioyo",
@@ -749,7 +749,7 @@
           "duration": "Cca 5 dní",
           "expected_return": "29. 11. 2026",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Mathys Tel",
@@ -774,7 +774,7 @@
         {
           "player": "Xavi Simons",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 3 mesiace",
           "expected_return": "20. 02. 2027",
@@ -788,7 +788,7 @@
         {
           "player": "Facundo Garces",
           "position": "Obranca",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 6 týždňov",
           "expected_return": "05. 01. 2027",
@@ -798,7 +798,7 @@
         {
           "player": "Mikel Rodriguez",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 4 mesiace",
           "expected_return": "04. 04. 2027",
@@ -825,7 +825,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Maroan Sannadi",
@@ -840,7 +840,7 @@
         {
           "player": "Gorka Guruzeta",
           "position": "Útočník",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 7 mesiacov",
           "expected_return": "19. 06. 2027",
@@ -876,8 +876,8 @@
           "injured_on": "November 2026",
           "duration": "Krátkodobá absencia",
           "expected_return": "Neurčený",
-          "context": "Reprezentačný zraz (Španielsko)",
-          "status": "Mimo hry"
+          "context": "V zápase (Liga národov UEFA: Španielsko – Anglicko, 15. 11. 2026)",
+          "status": "Otázny štart"
         },
         {
           "player": "Ademola Lookman",
@@ -886,8 +886,8 @@
           "injured_on": "13. 11. 2026",
           "duration": "4 – 6 týždňov",
           "expected_return": "Neurčený",
-          "context": "Reprezentačný zápas (Nigéria vs. Tanzánia)",
-          "status": "Mimo hry"
+          "context": "V zápase (reprezentačný zápas: Nigéria – Tanzánia, 13. 11. 2026)",
+          "status": "Otázny štart"
         },
         {
           "player": "Cristian Romero",
@@ -896,8 +896,8 @@
           "injured_on": "November 2026",
           "duration": "Niekoľko týždňov",
           "expected_return": "Neurčený",
-          "context": "Zápasové zaťaženie (november 2026)",
-          "status": "Mimo hry"
+          "context": "V zápase (La Liga: Atlético Madrid – Espanyol, 17. 10. 2026)",
+          "status": "Otázny štart"
         }
       ],
       "Barcelona": [
@@ -918,17 +918,17 @@
           "injured_on": "November 2026",
           "duration": "Cca 3 – 4 týždne",
           "expected_return": "28. 11. 2026",
-          "context": "Zápasové zaťaženie (november 2026)",
+          "context": "V zápase (Liga majstrov: FC Barcelona – Aston Villa, 03. 11. 2026)",
           "status": "Mimo hry"
         },
         {
           "player": "Roony Bardghji",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "August 2026",
           "duration": "6 – 7 mesiacov",
           "expected_return": "12. 06. 2027",
-          "context": "Na tréningu (predsezónna príprava, august 2026)",
+          "context": "Na tréningu",
           "status": "Mimo hry"
         }
       ],
@@ -941,7 +941,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Carl Starfelt",
@@ -951,7 +951,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Miguel Roman",
@@ -961,7 +961,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "La Coruna": [
@@ -973,7 +973,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Zakaria Eddahchouri",
@@ -983,7 +983,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Elche": [
@@ -995,7 +995,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Marc Aguado",
@@ -1005,7 +1005,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Yago Santiago",
@@ -1015,7 +1015,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Espanol": [
@@ -1037,7 +1037,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Kike Garcia",
@@ -1112,7 +1112,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Julen Lobete",
@@ -1132,7 +1132,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Osasuna": [
@@ -1164,7 +1164,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Santander": [
@@ -1176,7 +1176,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Alvaro Mantilla",
@@ -1186,7 +1186,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Andres Martin",
@@ -1196,7 +1196,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Vallecano": [
@@ -1218,7 +1218,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Luiz Felipe",
@@ -1228,7 +1228,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Augusto Batalla",
@@ -1260,7 +1260,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Real Madrid": [
@@ -1271,8 +1271,8 @@
           "injured_on": "September 2026",
           "duration": "3 – 4 mesiace",
           "expected_return": "Neurčený",
-          "context": "Preťaženie z minulej sezóny / tréningový proces",
-          "status": "Mimo hry"
+          "context": "Na tréningu",
+          "status": "Otázny štart"
         }
       ],
       "Sociedad": [
@@ -1284,7 +1284,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Sevilla": [
@@ -1306,7 +1306,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Marcao",
@@ -1316,7 +1316,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Miguel Angel Sierra",
@@ -1326,7 +1326,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Valencia": [
@@ -1348,12 +1348,12 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Sergi Canos",
           "position": "Útočník",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 5 týždňov",
           "expected_return": "01. 01. 2027",
@@ -1380,7 +1380,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Juan Foyth",
@@ -1390,7 +1390,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Gerard Moreno",
@@ -1400,7 +1400,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Ilias Akhomach",
@@ -1410,7 +1410,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ]
     },
@@ -1433,7 +1433,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "06. 12. 2026",
-          "context": "Klubové / tréningové zaťaženie",
+          "context": "V zápase (Serie A: AC Miláno – Udinese)",
           "status": "Mimo hry"
         },
         {
@@ -1443,7 +1443,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "14. 02. 2027",
-          "context": "Dlhodobé preťaženie / zápasové zaťaženie",
+          "context": "V zápase (Serie A: AC Miláno – Atalanta, 18. 10. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -1453,7 +1453,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "30. 11. 2026",
-          "context": "Klubové / tréningové zaťaženie",
+          "context": "V zápase (Serie A: AC Miláno – Bologna 2:4, 28. 10. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -1464,7 +1464,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Matteo Gabbia",
@@ -1494,7 +1494,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Atalanta": [],
@@ -1517,7 +1517,7 @@
           "duration": "Cca 3 dní",
           "expected_return": "27. 11. 2026",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Antonio Raimondo",
@@ -1537,7 +1537,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Emil Holm",
@@ -1552,7 +1552,7 @@
         {
           "player": "Thijs Dallinga",
           "position": "Útočník",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Neurčená",
           "expected_return": "Neurčený",
@@ -1579,7 +1579,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Yerry Mina",
@@ -1589,7 +1589,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Harry Winks",
@@ -1599,7 +1599,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Kingstone Mutandwa",
@@ -1614,7 +1614,7 @@
         {
           "player": "Mattia Felici",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 7 mesiacov",
           "expected_return": "01. 07. 2027",
@@ -1651,7 +1651,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Fiorentina": [
@@ -1673,7 +1673,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Marin Pongracic",
@@ -1683,12 +1683,12 @@
           "duration": "Cca 5 dní",
           "expected_return": "29. 11. 2026",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Fabiano Parisi",
           "position": "Obranca",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 2 mesiace",
           "expected_return": "17. 01. 2027",
@@ -1703,7 +1703,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Moise Kean",
@@ -1713,7 +1713,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Frosinone": [
@@ -1725,7 +1725,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Genoa": [
@@ -1759,7 +1759,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Ange-Yoan Bonny",
@@ -1768,8 +1768,8 @@
           "injured_on": "November 2026",
           "duration": "Cca 1 mesiac",
           "expected_return": "01. 12. 2026",
-          "context": "V zápase (Serie A vs. Como)",
-          "status": "Mimo hry"
+          "context": "V zápase (Serie A: Inter Miláno – Como)",
+          "status": "Otázny štart"
         }
       ],
       "Juventus": [
@@ -1790,17 +1790,17 @@
           "injured_on": "November 2026",
           "duration": "1 – 2 týždne",
           "expected_return": "30. 11. 2026",
-          "context": "Na tréningu / zápasové zaťaženie",
-          "status": "Mimo hry"
+          "context": "V zápase (Serie A: Juventus – Fiorentina, 08. 11. 2026)",
+          "status": "Otázny štart"
         },
         {
           "player": "Kenan Yildiz",
           "position": "Útočník",
           "injury": "Zranenie chodidla (Foot)",
-          "injured_on": "Sezóna 2026/27 (aktuálne)",
-          "duration": "Cca 3 týždne",
+          "injured_on": "Október 2026",
+          "duration": "Cca 2 mesiace",
           "expected_return": "12. 12. 2026",
-          "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
+          "context": "V zápase (Serie A: 1. kolo sezóny 2026/27, 23. 08. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -1820,7 +1820,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "06. 02. 2027",
-          "context": "V zápase / klubové zaťaženie",
+          "context": "V zápase (Serie A: Juventus – AC Miláno)",
           "status": "Mimo hry"
         },
         {
@@ -1831,16 +1831,16 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "K. Thuram-Ulien",
           "position": "Stredopoliar",
           "injury": "Zranenie kolena (Knee)",
-          "injured_on": "Sezóna 2026/27 (aktuálne)",
-          "duration": "Cca 2 mesiace",
+          "injured_on": "Jeseň 2026",
+          "duration": "Niekoľko mesiacov",
           "expected_return": "15. 01. 2027",
-          "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
+          "context": "Postupné preťaženie (bez konkrétneho zápasu)",
           "status": "Mimo hry"
         }
       ],
@@ -1893,7 +1893,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Mattia Zaccagni",
@@ -1903,12 +1903,12 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Alessio Furlanetto",
           "position": "Brankár",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Neurčená",
           "expected_return": "Neurčený",
@@ -1920,7 +1920,7 @@
         {
           "player": "Filip Marchwinski",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 7 mesiacov",
           "expected_return": "30. 06. 2027",
@@ -1959,7 +1959,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Michael Folorunsho",
@@ -1969,7 +1969,7 @@
           "duration": "Cca 5 dní",
           "expected_return": "29. 11. 2026",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Giovanni Di Lorenzo",
@@ -1979,7 +1979,7 @@
           "duration": "Cca 5 dní",
           "expected_return": "29. 11. 2026",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Alisson Santos",
@@ -1989,7 +1989,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Alex Meret",
@@ -1999,7 +1999,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Stanislav Lobotka",
@@ -2019,7 +2019,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Parma": [
@@ -2051,7 +2051,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Roma": [
@@ -2073,7 +2073,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Lorenzo Pellegrini",
@@ -2105,12 +2105,12 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Yeferson Paz",
           "position": "Obranca",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Neurčená",
           "expected_return": "Neurčený",
@@ -2125,7 +2125,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Ismael Kone",
@@ -2147,7 +2147,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Franco Israel",
@@ -2199,7 +2199,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Idrissa Gueye",
@@ -2236,12 +2236,12 @@
         {
           "player": "Seid Korac",
           "position": "Obranca",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Mattia Compagnon",
@@ -2251,7 +2251,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Bartol Franjic",
@@ -2305,7 +2305,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Noahkai Banks",
@@ -2315,7 +2315,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Steve Mounie",
@@ -2325,7 +2325,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "M'gladbach": [
@@ -2347,7 +2347,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Tim Kleindienst",
@@ -2357,7 +2357,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Hugo Bolin",
@@ -2367,7 +2367,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Jan Leszcynski",
@@ -2377,12 +2377,12 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Enzo Leopold",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 6 mesiacov",
           "expected_return": "01. 06. 2027",
@@ -2398,7 +2398,7 @@
           "injured_on": "November 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Neurčený",
-          "context": "V zápase (Bundesliga vs. 1. FC Köln 1:1)",
+          "context": "V zápase (Bundesliga: Bayern Mníchov – 1. FC Köln 1:1)",
           "status": "Mimo hry"
         },
         {
@@ -2409,7 +2409,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Alphonso Davies",
@@ -2418,8 +2418,8 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Neurčený",
-          "context": "Reprezentačný zraz (Kanada)",
-          "status": "Mimo hry"
+          "context": "V zápase (Liga národov CONCACAF: Kanada – Guatemala, 13. 11. 2026)",
+          "status": "Otázny štart"
         },
         {
           "player": "Manuel Neuer",
@@ -2428,7 +2428,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "02. 01. 2027",
-          "context": "Dlhodobé zaťaženie / tréningový proces",
+          "context": "V zápase (Bundesliga: 1. FSV Mainz 05 – Bayern Mníchov, 07. 11. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -2438,7 +2438,7 @@
           "injured_on": "November 2026",
           "duration": "6 – 8 týždňov",
           "expected_return": "31. 12. 2026",
-          "context": "Klubové / zápasové zaťaženie",
+          "context": "V zápase (Bundesliga: Bayern Mníchov – Borussia Dortmund)",
           "status": "Mimo hry"
         },
         {
@@ -2449,7 +2449,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Luis Diaz",
@@ -2458,8 +2458,8 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Neurčený",
-          "context": "Zápasové zaťaženie",
-          "status": "Mimo hry"
+          "context": "V zápase (Liga majstrov: Bayern Mníchov – Arsenal, 21. 10. 2026)",
+          "status": "Otázny štart"
         },
         {
           "player": "Tarek Buchmann",
@@ -2469,18 +2469,18 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Dortmund": [
         {
           "player": "Emre Can",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "23. 01. 2027",
-          "context": "V zápase",
+          "context": "V zápase (Bundesliga: Borussia Dortmund – Bayern Mníchov, 28. 02. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -2491,16 +2491,16 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "G. Konstantelias",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
-          "injured_on": "Sezóna 2026/27 (aktuálne)",
-          "duration": "Cca 6 mesiacov",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
+          "injured_on": "Jeseň 2026",
+          "duration": "Niekoľko mesiacov",
           "expected_return": "01. 06. 2027",
-          "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
+          "context": "V zápase (Bundesliga: Borussia Dortmund – Hamburger SV, 29. 08. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -2511,7 +2511,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Elversberg": [
@@ -2533,7 +2533,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "FC Koln": [
@@ -2555,7 +2555,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Ellyes Skhiri",
@@ -2565,7 +2565,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Imad Rondic",
@@ -2575,7 +2575,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Timo Huebers",
@@ -2617,7 +2617,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Jessic Ngankam",
@@ -2627,7 +2627,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Freiburg": [
@@ -2649,12 +2649,12 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Florent Muslija",
           "position": "Stredopoliar",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 2 mesiace",
           "expected_return": "15. 01. 2027",
@@ -2671,7 +2671,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Jordan Torunarigha",
@@ -2681,7 +2681,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Yussuf Poulsen",
@@ -2691,7 +2691,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Albert Sambi Lokonga",
@@ -2701,7 +2701,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Nicolai Remberg",
@@ -2721,7 +2721,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Hoffenheim": [
@@ -2743,7 +2743,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Valentin Gendrey",
@@ -2763,7 +2763,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Albian Hajdari",
@@ -2773,7 +2773,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Leverkusen": [
@@ -2784,8 +2784,8 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Neurčený",
-          "context": "Klubové zaťaženie",
-          "status": "Mimo hry"
+          "context": "V zápase (Európska liga UEFA: Lech Poznań – Bayer Leverkusen 0:4, 15. 10. 2026)",
+          "status": "Otázny štart"
         },
         {
           "player": "Guela Doue",
@@ -2795,7 +2795,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Kennet Eichhorn",
@@ -2805,7 +2805,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Mainz": [
@@ -2817,7 +2817,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Paderborn": [
@@ -2829,7 +2829,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "RB Leipzig": [
@@ -2851,7 +2851,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Benno Kaltefleiter",
@@ -2861,7 +2861,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "F. Assan Ouedraogo",
@@ -2893,7 +2893,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Luca Vozar",
@@ -2903,7 +2903,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Timo Becker",
@@ -2913,7 +2913,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Maximilian Woeber",
@@ -2923,7 +2923,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Ron Schallenberg",
@@ -2933,7 +2933,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Stuttgart": [
@@ -2945,7 +2945,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Angelo Stiller",
@@ -2955,7 +2955,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Union Berlin": [
@@ -2987,7 +2987,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Andrik Markgraf",
@@ -3019,7 +3019,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Markus Kolke",
@@ -3029,7 +3029,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Mitchell Weiser",
@@ -3039,7 +3039,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Skelly Alvero",
@@ -3049,7 +3049,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Salim Musah",
@@ -3059,12 +3059,12 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Keke Topp",
           "position": "Útočník",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 2 mesiace",
           "expected_return": "05. 02. 2027",
@@ -3115,7 +3115,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Sekou Fofana",
@@ -3125,7 +3125,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Assane Diousse",
@@ -3140,7 +3140,7 @@
         {
           "player": "Bryan Okoh",
           "position": "Obranca",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 2 mesiace",
           "expected_return": "30. 01. 2027",
@@ -3157,7 +3157,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Brendan Chardonnet",
@@ -3167,7 +3167,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Le Havre": [
@@ -3189,7 +3189,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Sota Nakamura",
@@ -3199,7 +3199,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Timothee Pembele",
@@ -3209,7 +3209,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Le Mans": [
@@ -3221,7 +3221,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Lens": [
@@ -3233,7 +3233,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Odsonne Edouard",
@@ -3243,12 +3243,12 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Maik Nawrocki",
           "position": "Obranca",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 6 mesiacov",
           "expected_return": "15. 05. 2027",
@@ -3265,7 +3265,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Tiago Santos",
@@ -3275,7 +3275,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Lorient": [
@@ -3287,7 +3287,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Panos Katseris",
@@ -3297,7 +3297,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Lyon": [
@@ -3319,7 +3319,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Tyler Morton",
@@ -3329,7 +3329,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Pavel Sulc",
@@ -3339,7 +3339,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Marseille": [
@@ -3350,8 +3350,8 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Neurčený",
-          "context": "Klubové zaťaženie",
-          "status": "Mimo hry"
+          "context": "V zápase (Ligue 1: Marseille – Toulouse)",
+          "status": "Otázny štart"
         },
         {
           "player": "Derek Cornelius",
@@ -3360,8 +3360,8 @@
           "injured_on": "November 2026",
           "duration": "Cca 6 – 8 týždňov",
           "expected_return": "Neurčený",
-          "context": "Zápasové zaťaženie",
-          "status": "Mimo hry"
+          "context": "Na tréningu",
+          "status": "Otázny štart"
         }
       ],
       "Monaco": [
@@ -3372,8 +3372,8 @@
           "injured_on": "November 2026",
           "duration": "Priebežné sledovanie",
           "expected_return": "Neurčený",
-          "context": "Tréningové zaťaženie",
-          "status": "Mimo hry"
+          "context": "Postupné preťaženie (bez konkrétneho zápasu)",
+          "status": "Otázny štart"
         },
         {
           "player": "Aleksandr Golovin",
@@ -3382,8 +3382,8 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Neurčený",
-          "context": "Klubové zaťaženie",
-          "status": "Mimo hry"
+          "context": "V zápase (Ligue 1: AS Monaco – Le Mans, 08. 11. 2026)",
+          "status": "Otázny štart"
         },
         {
           "player": "Ansu Fati",
@@ -3392,8 +3392,8 @@
           "injured_on": "November 2026",
           "duration": "3 – 4 týždne",
           "expected_return": "Neurčený",
-          "context": "Zápasové / tréningové zaťaženie",
-          "status": "Mimo hry"
+          "context": "V zápase (Ligue 1: AS Monaco – Lille, 25. 10. 2026)",
+          "status": "Otázny štart"
         },
         {
           "player": "Stanis Idumbo",
@@ -3403,7 +3403,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Nice": [
@@ -3415,12 +3415,12 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Antoine Mendy",
           "position": "Obranca",
-          "injury": "Cruciate ligame",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
           "injured_on": "Sezóna 2026/27 (aktuálne)",
           "duration": "Cca 6 mesiacov",
           "expected_return": "29. 05. 2027",
@@ -3446,17 +3446,17 @@
           "injured_on": "November 2026",
           "duration": "Cca 6+ mesiacov",
           "expected_return": "Neurčený",
-          "context": "V zápase (Ligue 1 vs. Nice)",
-          "status": "Mimo hry"
+          "context": "V zápase (Ligue 1: PSG – Nice)",
+          "status": "Otázny štart"
         },
         {
           "player": "K. Kvaratskhelia",
           "position": "Útočník",
-          "injury": "Cruciate ligame",
-          "injured_on": "Sezóna 2026/27 (aktuálne)",
-          "duration": "Neurčená",
+          "injury": "Poranenie skríženého väzu (ACL) (Cruciate ligame)",
+          "injured_on": "Jeseň 2026",
+          "duration": "Cca 6+ mesiacov",
           "expected_return": "Neurčený",
-          "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
+          "context": "V zápase (Liga majstrov: PSG – FC Barcelona, 20. 10. 2026)",
           "status": "Mimo hry"
         }
       ],
@@ -3501,7 +3501,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ],
       "Strasbourg": [
@@ -3513,7 +3513,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Fabio Balde",
@@ -3523,7 +3523,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         },
         {
           "player": "Joaquin Panichelli",
@@ -3557,7 +3557,7 @@
           "duration": "Neurčená",
           "expected_return": "Neurčený",
           "context": "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)",
-          "status": "Mimo hry"
+          "status": "Otázny štart"
         }
       ]
     }

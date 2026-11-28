@@ -10,7 +10,7 @@
           "injured_on": "November 2026",
           "duration": "V štádiu vyšetrení (MRI)",
           "expected_return": "Zatiaľ neurčený",
-          "context": "V zápase (Premier League vs. Newcastle 2:2)",
+          "context": "V zápase (Premier League: Arsenal – Newcastle 2:2)",
           "status": "Vyšetrenia / mimo hry"
         },
         {
@@ -20,7 +20,7 @@
           "injured_on": "Október 2026",
           "duration": "Cca 8 týždňov",
           "expected_return": "Polovica až koniec decembra 2026",
-          "context": "V zápase (Liga majstrov vs. Bayern Mníchov)",
+          "context": "V zápase (Liga majstrov: Arsenal – Bayern Mníchov)",
           "status": "Rehabilitácia (v polovici liečby)"
         },
         {
@@ -30,7 +30,7 @@
           "injured_on": "November 2026",
           "duration": "Cca 4 týždne",
           "expected_return": "Polovica decembra 2026",
-          "context": "Reprezentačný zraz (Španielsko)",
+          "context": "V zápase (Liga národov UEFA: Anglicko – Španielsko 3:2)",
           "status": "Mimo hry"
         }
       ],
@@ -42,7 +42,7 @@
           "injured_on": "Apríl 2026",
           "duration": "Cca 9 mesiacov",
           "expected_return": "Január 2027",
-          "context": "V zápase / dlhodobá absencia (apríl 2026)",
+          "context": "V zápase (Liga majstrov: Liverpool – PSG 0:2, 14. 04. 2026)",
           "status": "Dlhodobá rehabilitácia"
         },
         {
@@ -52,7 +52,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Začiatok až polovica decembra 2026",
-          "context": "Reprezentačný zraz (Holandsko)",
+          "context": "V zápase (reprezentačný zápas Holandska)",
           "status": "Day-to-day / posudzuje sa"
         },
         {
@@ -62,7 +62,7 @@
           "injured_on": "November 2026",
           "duration": "Krátkodobá absencia",
           "expected_return": "Koniec novembra 2026",
-          "context": "Zápasové zaťaženie / tréningový proces",
+          "context": "Postupné preťaženie (bez konkrétneho zápasu)",
           "status": "Day-to-day (otázny štart)"
         }
       ],
@@ -84,7 +84,7 @@
           "injured_on": "November 2026",
           "duration": "Krátkodobá absencia",
           "expected_return": "Koniec novembra 2026",
-          "context": "Reprezentačný zraz (Portugalsko)",
+          "context": "V zápase (Premier League: Man City – Nottingham Forest)",
           "status": "Day-to-day (posudzuje sa)"
         }
       ]
@@ -98,7 +98,7 @@
           "injured_on": "02. 03. 2026",
           "duration": "9 – 10 mesiacov",
           "expected_return": "Koniec decembra 2026 / január 2027",
-          "context": "V zápase (La Liga vs. Getafe)",
+          "context": "V zápase (La Liga: Real Madrid – Getafe, 02. 03. 2026)",
           "status": "Individuálny tréning / rehabilitácia"
         },
         {
@@ -108,7 +108,7 @@
           "injured_on": "September 2026",
           "duration": "3 – 4 mesiace",
           "expected_return": "Koniec decembra 2026 / január 2027",
-          "context": "Preťaženie z minulej sezóny / tréningový proces",
+          "context": "Na tréningu",
           "status": "Rekonvalescencia po operácii"
         },
         {
@@ -118,7 +118,7 @@
           "injured_on": "Máj 2026",
           "duration": "6+ mesiacov",
           "expected_return": "Zatiaľ neurčený",
-          "context": "V zápase (La Liga vs. Espanyol)",
+          "context": "V zápase (La Liga: Real Madrid – Espanyol)",
           "status": "Individuálny tréning, mimo súpisky"
         }
       ],
@@ -130,7 +130,7 @@
           "injured_on": "August 2026",
           "duration": "6 – 7 mesiacov",
           "expected_return": "Február – máj 2027",
-          "context": "Na tréningu (predsezónna príprava, august 2026)",
+          "context": "Na tréningu",
           "status": "Dlhodobá rehabilitácia po operácii"
         },
         {
@@ -140,7 +140,7 @@
           "injured_on": "25. 10. 2026",
           "duration": "7 – 8 týždňov",
           "expected_return": "Polovica decembra 2026",
-          "context": "V zápase (El Clásico vs. Real Madrid)",
+          "context": "V zápase (La Liga – El Clásico: Real Madrid – FC Barcelona, 25. 10. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -150,7 +150,7 @@
           "injured_on": "November 2026",
           "duration": "Cca 2 zápasy",
           "expected_return": "Koniec novembra 2026",
-          "context": "Na tréningu (november 2026)",
+          "context": "Na tréningu",
           "status": "Krátkodobá absencia"
         },
         {
@@ -160,7 +160,7 @@
           "injured_on": "November 2026",
           "duration": "Niekoľko dní (otázny štart)",
           "expected_return": "Koniec novembra 2026",
-          "context": "Reprezentačný zraz (Španielsko)",
+          "context": "V zápase (Liga národov UEFA: Anglicko – Španielsko)",
           "status": "Day-to-day (otázny štart)"
         },
         {
@@ -170,7 +170,7 @@
           "injured_on": "November 2026",
           "duration": "Cca 3 – 4 týždne",
           "expected_return": "Začiatok decembra 2026",
-          "context": "Zápasové zaťaženie (november 2026)",
+          "context": "V zápase (Liga majstrov: FC Barcelona – Aston Villa, 03. 11. 2026)",
           "status": "Mimo hry"
         }
       ],
@@ -182,7 +182,7 @@
           "injured_on": "13. 11. 2026",
           "duration": "4 – 6 týždňov",
           "expected_return": "Koniec decembra 2026",
-          "context": "Reprezentačný zápas (Nigéria vs. Tanzánia)",
+          "context": "V zápase (reprezentačný zápas: Nigéria – Tanzánia, 13. 11. 2026)",
           "status": "Rehabilitácia / posilňovňa"
         },
         {
@@ -192,7 +192,7 @@
           "injured_on": "November 2026",
           "duration": "Niekoľko týždňov",
           "expected_return": "Začiatok decembra 2026",
-          "context": "Zápasové zaťaženie (november 2026)",
+          "context": "V zápase (La Liga: Atlético Madrid – Espanyol, 17. 10. 2026)",
           "status": "Mimo súpisky"
         },
         {
@@ -202,7 +202,7 @@
           "injured_on": "November 2026",
           "duration": "Krátkodobá absencia",
           "expected_return": "Koniec novembra 2026",
-          "context": "Reprezentačný zraz (Španielsko)",
+          "context": "V zápase (Liga národov UEFA: Španielsko – Anglicko, 15. 11. 2026)",
           "status": "Day-to-day"
         }
       ]
@@ -216,7 +216,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Koniec novembra 2026 (vs. Genoa 28. 11.)",
-          "context": "V zápase (Serie A vs. Como)",
+          "context": "V zápase (Serie A: Inter Miláno – Como)",
           "status": "Mimo hry"
         },
         {
@@ -226,7 +226,7 @@
           "injured_on": "November 2026",
           "duration": "Cca 1 mesiac",
           "expected_return": "Polovica decembra 2026",
-          "context": "V zápase (Serie A vs. Como)",
+          "context": "V zápase (Serie A: Inter Miláno – Como)",
           "status": "Rehabilitácia"
         },
         {
@@ -236,7 +236,7 @@
           "injured_on": "November 2026",
           "duration": "Cca 1 mesiac",
           "expected_return": "Polovica decembra 2026",
-          "context": "Na tréningu (reprezentačný zraz Srbska)",
+          "context": "Na tréningu",
           "status": "Mimo hry"
         }
       ],
@@ -248,7 +248,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Február 2027",
-          "context": "Dlhodobé preťaženie / zápasové zaťaženie",
+          "context": "V zápase (Serie A: AC Miláno – Atalanta, 18. 10. 2026)",
           "status": "Dlhodobá absencia"
         },
         {
@@ -258,7 +258,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Koniec novembra / začiatok decembra 2026",
-          "context": "Klubové / tréningové zaťaženie",
+          "context": "V zápase (Serie A: AC Miláno – Bologna 2:4, 28. 10. 2026)",
           "status": "Individuálna príprava"
         },
         {
@@ -268,7 +268,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Koniec novembra 2026",
-          "context": "Klubové / tréningové zaťaženie",
+          "context": "V zápase (Serie A: AC Miláno – Udinese)",
           "status": "Blízko návratu"
         }
       ],
@@ -280,7 +280,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Začiatok roka 2027",
-          "context": "V zápase / klubové zaťaženie",
+          "context": "V zápase (Serie A: Juventus – AC Miláno)",
           "status": "Dlhodobá rehabilitácia"
         },
         {
@@ -290,7 +290,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Začiatok roka 2027",
-          "context": "Klubové zaťaženie",
+          "context": "Postupné preťaženie (bez konkrétneho zápasu)",
           "status": "Dlhodobá rehabilitácia"
         },
         {
@@ -300,7 +300,7 @@
           "injured_on": "Október 2026",
           "duration": "Cca 2 mesiace",
           "expected_return": "Začiatok až polovica decembra 2026",
-          "context": "Klubové zaťaženie",
+          "context": "V zápase (Serie A: 1. kolo sezóny 2026/27, 23. 08. 2026)",
           "status": "Individuálny tréning"
         },
         {
@@ -310,7 +310,7 @@
           "injured_on": "November 2026",
           "duration": "1 – 2 týždne",
           "expected_return": "Koniec novembra 2026",
-          "context": "Na tréningu / zápasové zaťaženie",
+          "context": "V zápase (Serie A: Juventus – Fiorentina, 08. 11. 2026)",
           "status": "Krátkodobá absencia"
         }
       ]
@@ -324,7 +324,7 @@
           "injured_on": "November 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Začiatok roka 2027",
-          "context": "V zápase (Bundesliga vs. 1. FC Köln 1:1)",
+          "context": "V zápase (Bundesliga: Bayern Mníchov – 1. FC Köln 1:1)",
           "status": "Mimo hry"
         },
         {
@@ -334,7 +334,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Koniec januára 2027",
-          "context": "Dlhodobé zaťaženie / tréningový proces",
+          "context": "V zápase (Bundesliga: 1. FSV Mainz 05 – Bayern Mníchov, 07. 11. 2026)",
           "status": "Rehabilitácia"
         },
         {
@@ -344,7 +344,7 @@
           "injured_on": "November 2026",
           "duration": "6 – 8 týždňov",
           "expected_return": "Koniec decembra 2026 / január 2027",
-          "context": "Klubové / zápasové zaťaženie",
+          "context": "V zápase (Bundesliga: Bayern Mníchov – Borussia Dortmund)",
           "status": "Mimo hry"
         },
         {
@@ -354,7 +354,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Koniec novembra / začiatok decembra 2026",
-          "context": "Reprezentačný zraz (Kanada)",
+          "context": "V zápase (Liga národov CONCACAF: Kanada – Guatemala, 13. 11. 2026)",
           "status": "Rehabilitácia"
         },
         {
@@ -364,7 +364,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Koniec novembra 2026",
-          "context": "Zápasové zaťaženie",
+          "context": "V zápase (Liga majstrov: Bayern Mníchov – Arsenal, 21. 10. 2026)",
           "status": "Blízko návratu"
         }
       ],
@@ -376,7 +376,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Koniec apríla 2027",
-          "context": "Zápasové zaťaženie",
+          "context": "V zápase (Bundesliga: Borussia Dortmund – Hamburger SV, 29. 08. 2026)",
           "status": "Dlhodobá rehabilitácia"
         },
         {
@@ -386,7 +386,7 @@
           "injured_on": "2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Koniec novembra / december 2026",
-          "context": "V zápase",
+          "context": "V zápase (Bundesliga: Borussia Dortmund – Bayern Mníchov, 28. 02. 2026)",
           "status": "Záverečná fáza návratu"
         },
         {
@@ -396,7 +396,7 @@
           "injured_on": "November 2026",
           "duration": "1 – 2 týždne",
           "expected_return": "Koniec novembra 2026",
-          "context": "Pred reprezentačnou prestávkou",
+          "context": "V zápase (Liga majstrov: Borussia Dortmund – Real Betis, 04. 11. 2026)",
           "status": "Day-to-day"
         },
         {
@@ -406,7 +406,7 @@
           "injured_on": "November 2026",
           "duration": "1 – 2 týždne",
           "expected_return": "Koniec novembra 2026",
-          "context": "Tréningové / zápasové zaťaženie",
+          "context": "Postupné preťaženie (bez konkrétneho zápasu)",
           "status": "Krátkodobá absencia"
         }
       ],
@@ -418,7 +418,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Koniec januára 2027",
-          "context": "Klubové zaťaženie",
+          "context": "V zápase (Európska liga UEFA: Lech Poznań – Bayer Leverkusen 0:4, 15. 10. 2026)",
           "status": "Dlhodobá absencia"
         },
         {
@@ -428,7 +428,7 @@
           "injured_on": "November 2026",
           "duration": "Niekoľko dní",
           "expected_return": "Koniec novembra 2026 (okamžitý návrat)",
-          "context": "Reprezentačný zraz (Alžírsko)",
+          "context": "V zápase (kvalifikácia AFCON: Alžírsko – Togo)",
           "status": "Day-to-day"
         }
       ]
@@ -442,7 +442,7 @@
           "injured_on": "November 2026",
           "duration": "Cca 6+ mesiacov",
           "expected_return": "Leto 2027 (dlhodobá absencia)",
-          "context": "V zápase (Ligue 1 vs. Nice)",
+          "context": "V zápase (Ligue 1: PSG – Nice)",
           "status": "Pred operáciou / dlhodobá absencia"
         },
         {
@@ -452,7 +452,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Cca 6+ mesiacov",
           "expected_return": "Jar / leto 2027",
-          "context": "V zápase",
+          "context": "V zápase (Liga majstrov: PSG – FC Barcelona, 20. 10. 2026)",
           "status": "Dlhodobá rehabilitácia"
         }
       ],
@@ -464,7 +464,7 @@
           "injured_on": "Jeseň 2026",
           "duration": "Niekoľko mesiacov",
           "expected_return": "Koniec decembra 2026",
-          "context": "Klubové zaťaženie",
+          "context": "V zápase (Ligue 1: Marseille – Toulouse)",
           "status": "Rehabilitácia po operácii"
         },
         {
@@ -474,7 +474,7 @@
           "injured_on": "November 2026",
           "duration": "Cca 6 – 8 týždňov",
           "expected_return": "Začiatok januára 2027",
-          "context": "Zápasové zaťaženie",
+          "context": "Na tréningu",
           "status": "Mimo hry"
         }
       ],
@@ -486,7 +486,7 @@
           "injured_on": "November 2026",
           "duration": "3 – 4 týždne",
           "expected_return": "Začiatok až polovica decembra 2026",
-          "context": "Zápasové / tréningové zaťaženie",
+          "context": "V zápase (Ligue 1: AS Monaco – Lille, 25. 10. 2026)",
           "status": "Mimo hry"
         },
         {
@@ -496,7 +496,7 @@
           "injured_on": "November 2026",
           "duration": "2 – 3 týždne",
           "expected_return": "Koniec novembra / začiatok decembra 2026",
-          "context": "Klubové zaťaženie",
+          "context": "V zápase (Ligue 1: AS Monaco – Le Mans, 08. 11. 2026)",
           "status": "Rehabilitácia"
         },
         {
@@ -506,7 +506,7 @@
           "injured_on": "November 2026",
           "duration": "Priebežné sledovanie",
           "expected_return": "Podľa týždenných kontrol",
-          "context": "Tréningové zaťaženie",
+          "context": "Postupné preťaženie (bez konkrétneho zápasu)",
           "status": "Week-to-week"
         }
       ]

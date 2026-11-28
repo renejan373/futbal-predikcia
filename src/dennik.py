@@ -386,12 +386,96 @@ def is_tip_hit(tip_code: str, actual_ftr: str) -> bool:
     return False
 
 
+def _settle_tip(tip: dict, ftr: str, score_str: str) -> float:
+    """Zapíše výsledok zápasu do tipu a vráti vyplatenú sumu."""
+    tip["actual_ftr"] = ftr
+    tip["actual_score"] = score_str
+    stake_val = float(tip.get("stake", 0.0))
+    odds_val = float(tip.get("odds", 1.0))
+    if stake_val > 0 and is_tip_hit(tip.get("tip_code", ""), ftr):
+        payout = round(stake_val * odds_val, 2)
+    else:
+        payout = 0.0
+    tip["payout"] = payout
+    return payout
+
+
+def _fetch_espn_finished_results(tips: list[dict]) -> dict[tuple[str, str, str], list[tuple[date, str, str]]]:
+    """Stiahne ukončené výsledky z ESPN API pre nevyhodnotené tipy po výkope."""
+    local_tz = ZoneInfo("Europe/Bratislava")
+    now_utc = datetime.now(timezone.utc)
+    queries: set[tuple[str, str, str]] = set()
+
+    for tip in tips:
+        if tip.get("actual_ftr") is not None:
+            continue
+        if can_cancel_tip(tip, now_utc=now_utc):
+            continue
+        league = tip.get("league", "")
+        code = ESPN_LEAGUE_CODES.get(league)
+        if not code:
+            continue
+        day_candidates: set[str] = set()
+        m_date = tip.get("match_date", "")
+        if m_date:
+            try:
+                d_obj = date.fromisoformat(m_date)
+                day_candidates.add(d_obj.strftime("%Y%m%d"))
+                day_candidates.add((d_obj - timedelta(days=1)).strftime("%Y%m%d"))
+            except ValueError:
+                pass
+        iso = tip.get("kickoff_utc_iso", "")
+        if iso:
+            try:
+                dt_u = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+                day_candidates.add(dt_u.strftime("%Y%m%d"))
+            except ValueError:
+                pass
+        for d_str in day_candidates:
+            queries.add((league, code, d_str))
+
+    if not queries:
+        return {}
+
+    query_list = list(queries)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        batches = list(ex.map(lambda q: _fetch_espn_day(q[1], q[2]), query_list))
+
+    results: dict[tuple[str, str, str], list[tuple[date, str, str]]] = {}
+    for (league, _, _), events in zip(query_list, batches):
+        for ev in events:
+            st_type = ev.get("status", {}).get("type", {})
+            if not st_type.get("completed"):
+                continue
+            comps = ev.get("competitions", [])
+            if not comps:
+                continue
+            competitors = comps[0].get("competitors", [])
+            home_comp = next((c for c in competitors if c.get("homeAway") == "home"), None)
+            away_comp = next((c for c in competitors if c.get("homeAway") == "away"), None)
+            if not home_comp or not away_comp:
+                continue
+            try:
+                h_score = int(home_comp["score"])
+                a_score = int(away_comp["score"])
+                ev_date = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(local_tz).date()
+            except (KeyError, TypeError, ValueError):
+                continue
+
+            home = normalize_espn_team(home_comp["team"]["displayName"])
+            away = normalize_espn_team(away_comp["team"]["displayName"])
+            ftr = "H" if h_score > a_score else ("D" if h_score == a_score else "A")
+            results.setdefault((league, home, away), []).append((ev_date, ftr, f"{h_score}:{a_score}"))
+    return results
+
+
 def resolve_journal_tips(
     tips: list[dict],
     matches_by_league: dict[str, pd.DataFrame],
     wallet_path: Path = WALLET_JSON,
+    fetch_espn: bool = True,
 ) -> tuple[list[dict], bool]:
-    """Automaticky vyhodnotí tipy podľa odohraných zápasov v `matches` a pripíše výhru."""
+    """Automaticky vyhodnotí tipy podľa odohraných zápasov v `matches` alebo ESPN API a pripíše výhru."""
     changed = False
     balance = load_balance(wallet_path)
     balance_changed = False
@@ -415,19 +499,39 @@ def resolve_journal_tips(
 
         if not cand.empty:
             row = cand.sort_values("date").iloc[0]
-            ftr = str(row["ftr"])
-            tip["actual_ftr"] = ftr
-            tip["actual_score"] = f"{int(row['fthg'])}:{int(row['ftag'])}"
-            stake_val = float(tip.get("stake", 0.0))
-            odds_val = float(tip.get("odds", 1.0))
-            if stake_val > 0 and is_tip_hit(tip.get("tip_code", ""), ftr):
-                payout = round(stake_val * odds_val, 2)
-                tip["payout"] = payout
+            payout = _settle_tip(tip, str(row["ftr"]), f"{int(row['fthg'])}:{int(row['ftag'])}")
+            if payout > 0:
                 balance = round(balance + payout, 2)
                 balance_changed = True
-            else:
-                tip["payout"] = 0.0
             changed = True
+
+    if fetch_espn and any(t.get("actual_ftr") is None and not can_cancel_tip(t) for t in tips):
+        espn_results = _fetch_espn_finished_results(tips)
+        for tip in tips:
+            if tip.get("actual_ftr") is not None:
+                continue
+            key = (tip.get("league", ""), tip.get("home", ""), tip.get("away", ""))
+            candidates = espn_results.get(key, [])
+            if not candidates:
+                continue
+            tip_date_str = tip.get("match_date", "")
+            matched = None
+            if tip_date_str:
+                try:
+                    tip_d = date.fromisoformat(tip_date_str)
+                    matched = next((c for c in candidates if abs((c[0] - tip_d).days) <= 2), None)
+                except ValueError:
+                    matched = candidates[0]
+            else:
+                matched = candidates[0]
+
+            if matched:
+                _, ftr, score_str = matched
+                payout = _settle_tip(tip, ftr, score_str)
+                if payout > 0:
+                    balance = round(balance + payout, 2)
+                    balance_changed = True
+                changed = True
 
     if balance_changed:
         save_balance(balance, wallet_path)

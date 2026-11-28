@@ -148,8 +148,9 @@ def get_team_logo_data_uri(team_name: str) -> str:
 
 
 def _player_slug(player_name: str) -> str:
+    normalized = player_name.replace("ı", "i").replace("İ", "I")
     ascii_name = (
-        unicodedata.normalize("NFKD", player_name)
+        unicodedata.normalize("NFKD", normalized)
         .encode("ascii", "ignore")
         .decode("ascii")
         .lower()
@@ -194,7 +195,7 @@ COLUMN_RENAME = {
     "injured_on": "Kedy sa zranil",
     "duration": "Na ako dlho",
     "expected_return": "Predpokladaný návrat",
-    "context": "Kde sa zranil (zápas / tréning)",
+    "context": "Kde sa zranil",
     "status": "Stav",
 }
 
@@ -269,7 +270,7 @@ _POS_MAP_SK: dict[str, str] = {
 }
 
 _INJURY_TRANSLATIONS: list[tuple[str, str]] = [
-    ("cruciate ligament", "Poranenie skríženého väzu (ACL)"),
+    ("cruciate ligam", "Poranenie skríženého väzu (ACL)"),
     ("acl", "Poranenie predného skríženého väzu (ACL)"),
     ("hamstring", "Svalové zranenie zadného stehna (hamstring)"),
     ("muscle", "Svalové zranenie"),
@@ -360,12 +361,14 @@ def _scrape_sportsgambler_league(league: str, slug: str) -> tuple[str, dict[str,
             ret = _grab(r'inj-return[^"]*')
             games = _grab(r'inj-game[^"]*')
             is_susp = "redcard" in inj_type or "susp" in inj_type
+            is_doubtful = "questionmark" in inj_type
             ret_sk, dur_sk = _format_return_and_duration(ret, is_susp)
             ctx = (
                 f"V zápase ({league} – disciplinárny trest)"
                 if is_susp
                 else "Nezverejnené (zdroj neuvádza konkrétny zápas ani tréning)"
             )
+            status_sk = "Suspendovaný" if is_susp else ("Otázny štart" if is_doubtful else "Mimo hry")
             players.append(
                 {
                     "player": name,
@@ -375,11 +378,57 @@ def _scrape_sportsgambler_league(league: str, slug: str) -> tuple[str, dict[str,
                     "duration": dur_sk,
                     "expected_return": ret_sk,
                     "context": ctx,
-                    "status": "Suspendovaný" if is_susp else "Mimo hry",
+                    "status": status_sk,
                 }
             )
         clubs[canonical_team] = players
     return league, clubs
+
+
+def _match_curated_record(player_name: str, curated_by_slug: dict[str, dict]) -> dict | None:
+    slug = _player_slug(player_name)
+    if slug in curated_by_slug:
+        return curated_by_slug[slug]
+    parts = slug.split("_")
+    if len(parts) >= 2 and len(parts[0]) == 1:
+        initial, rest = parts[0], parts[1:]
+        matches = [
+            rec
+            for c_slug, rec in curated_by_slug.items()
+            if (c_parts := c_slug.split("_"))
+            and len(c_parts) >= 2
+            and c_parts[0].startswith(initial)
+            and c_parts[-1] in rest
+        ]
+        if len(matches) == 1:
+            return matches[0]
+    return None
+
+
+def _apply_curated_injuries(raw_leagues: dict[str, dict[str, list[dict]]]) -> None:
+    """Doplní presné údaje (kedy, trvanie, kde sa zranil) z `data/injuries_curated.json`."""
+    curated_path = DATA_DIR / "injuries_curated.json"
+    if not curated_path.exists():
+        return
+    try:
+        curated_raw = json.loads(curated_path.read_text(encoding="utf-8")).get("leagues", {})
+        curated_by_player = {
+            _player_slug(rec["player"]): rec
+            for clubs in curated_raw.values()
+            for recs in clubs.values()
+            for rec in recs
+            if rec.get("player")
+        }
+        for clubs in raw_leagues.values():
+            for recs in clubs.values():
+                for rec in recs:
+                    c_rec = _match_curated_record(rec["player"], curated_by_player)
+                    if c_rec:
+                        for fld in ("injured_on", "duration", "context"):
+                            if c_rec.get(fld):
+                                rec[fld] = c_rec[fld]
+    except Exception:
+        pass
 
 
 def fetch_live_injuries_by_league(save_snapshot: bool = False) -> tuple[str, dict[str, dict[str, pd.DataFrame]]]:
@@ -397,27 +446,7 @@ def fetch_live_injuries_by_league(save_snapshot: bool = False) -> tuple[str, dic
         if not raw_leagues:
             return load_injuries_by_league()
 
-        curated_path = DATA_DIR / "injuries_curated.json"
-        if curated_path.exists():
-            try:
-                curated_raw = json.loads(curated_path.read_text(encoding="utf-8")).get("leagues", {})
-                curated_by_player = {
-                    _player_slug(rec["player"]): rec
-                    for clubs in curated_raw.values()
-                    for recs in clubs.values()
-                    for rec in recs
-                    if rec.get("player")
-                }
-                for clubs in raw_leagues.values():
-                    for recs in clubs.values():
-                        for rec in recs:
-                            c_rec = curated_by_player.get(_player_slug(rec["player"]))
-                            if c_rec:
-                                for fld in ("injured_on", "duration", "context"):
-                                    if c_rec.get(fld):
-                                        rec[fld] = c_rec[fld]
-            except Exception:
-                pass
+        _apply_curated_injuries(raw_leagues)
 
         if save_snapshot:
             INJURIES_JSON.parent.mkdir(parents=True, exist_ok=True)
@@ -446,6 +475,7 @@ def load_injuries_by_league() -> tuple[str, dict[str, dict[str, pd.DataFrame]]]:
     payload = json.loads(INJURIES_JSON.read_text(encoding="utf-8"))
     updated_at = str(payload.get("updated_at", ""))
     leagues_raw = payload.get("leagues", {})
+    _apply_curated_injuries(leagues_raw)
 
     result: dict[str, dict[str, pd.DataFrame]] = {}
     for league, clubs_raw in leagues_raw.items():

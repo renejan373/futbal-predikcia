@@ -1272,13 +1272,16 @@ def main() -> None:
             sel_cols = st.columns(len(featured_clubs))
             for idx, club_name in enumerate(featured_clubs):
                 is_selected = st.session_state[club_key] == club_name
-                club_count = len(injuries_by_club.get(club_name, pd.DataFrame()))
+                c_df = injuries_by_club.get(club_name, pd.DataFrame())
+                n_inj_c = int((c_df["Stav"] != "Suspendovaný").sum()) if not c_df.empty else 0
+                n_susp_c = int((c_df["Stav"] == "Suspendovaný").sum()) if not c_df.empty else 0
                 with sel_cols[idx].container(border=True):
                     c_logo, c_info = st.columns([1, 2.2], vertical_alignment="center")
                     logo_path = CLUB_LOGOS.get(club_name)
                     if logo_path and logo_path.exists():
                         c_logo.image(str(logo_path), width=52)
-                    c_info.markdown(f"**{club_name}**  \nZranení hráči: **{club_count}**")
+                    trest_txt = f" · Trest: **{n_susp_c}**" if n_susp_c else ""
+                    c_info.markdown(f"**{club_name}**  \nZranení: **{n_inj_c}**{trest_txt}")
                     if st.button(
                         "Vybraný ✓" if is_selected else "Vybrať",
                         key=f"btn_club_{selected_league}_{club_name}",
@@ -1288,11 +1291,19 @@ def main() -> None:
                         st.session_state[club_key] = club_name
                         st.rerun()
 
+        def _fmt_club_inj(c: str) -> str:
+            c_df = injuries_by_club.get(c, pd.DataFrame())
+            if c_df.empty:
+                return f"{c} (0 zran.)"
+            n_inj_c = int((c_df["Stav"] != "Suspendovaný").sum())
+            n_susp_c = int((c_df["Stav"] == "Suspendovaný").sum())
+            return f"{c} ({n_inj_c} zran., {n_susp_c} trest)" if n_susp_c else f"{c} ({n_inj_c} zran.)"
+
         selected_club = st.selectbox(
             f"Vyber ľubovoľný klub ({selected_league} – {len(all_league_clubs)} klubov)",
             options=all_league_clubs,
             key=club_key,
-            format_func=lambda c: f"{c} ({len(injuries_by_club[c])} zran.)" if c in injuries_by_club and not injuries_by_club[c].empty else f"{c} (0 zran.)",
+            format_func=_fmt_club_inj,
         )
         club_df = injuries_by_club.get(selected_club, pd.DataFrame())
 
@@ -1358,7 +1369,7 @@ def main() -> None:
                     f"<div><b style='color:{inj_bold};'>Na ako dlho:</b> {row['Na ako dlho']}</div>"
                     f"</div>"
                     f"<div style='margin-top:4px;'><b style='color:{inj_bold};'>Návrat:</b> {row['Predpokladaný návrat']}</div>"
-                    f"<div style='margin-top:2px;'><b style='color:{inj_bold};'>Kde sa zranil:</b> {row['Kde sa zranil (zápas / tréning)']}</div>"
+                    f"<div style='margin-top:2px;'><b style='color:{inj_bold};'>Kde sa zranil:</b> {row['Kde sa zranil']}</div>"
                     f"</div></div>"
                 )
                 col.markdown(card_html, unsafe_allow_html=True)
@@ -1565,7 +1576,11 @@ def main() -> None:
                             st.rerun()
 
         st.divider()
-        st.subheader("Moje uložené tipy")
+        hdr_tips_l, hdr_tips_r = st.columns([5.0, 1.5], vertical_alignment="center")
+        hdr_tips_l.subheader("Moje uložené tipy")
+        if any(t.get("actual_ftr") is None and not can_cancel_tip(t) for t in tips):
+            if hdr_tips_r.button("🔄 Overiť výsledky", key="refresh_tips_results", use_container_width=True):
+                st.rerun()
         if not tips:
             st.info("Zatiaľ nemáš uložené žiadne tipy. Zadaj vklad (1–100 €) a klikni na možnosť pri zápase vyššie.")
         else:
