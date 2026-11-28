@@ -39,6 +39,7 @@ INITIAL_BALANCE = _dennik_mod.INITIAL_BALANCE
 TIP_LABELS = _dennik_mod.TIP_LABELS
 TIP_OPTIONS = _dennik_mod.TIP_OPTIONS
 can_cancel_tip = _dennik_mod.can_cancel_tip
+is_match_upcoming = _dennik_mod.is_match_upcoming
 cancel_journal_tip = _dennik_mod.cancel_journal_tip
 delete_journal_tip = _dennik_mod.delete_journal_tip
 fetch_next_match_per_team = _dennik_mod.fetch_next_match_per_team
@@ -1453,8 +1454,8 @@ def main() -> None:
     elif active_section == "📝 Tipérsky denník":
         st.subheader(f"Najbližšie neodohrané zápasy – {active_league}")
         st.caption(
-            "Pre každý tím ligy je zobrazený 1 najbližší neodohraný zápas. "
-            "Zadaj vklad (1–100 €) a vyber tip. Pred začiatkom zápasu môžeš tip stornovať a vklad sa ti vráti."
+            "Pre každý tím ligy je zobrazený 1 najbližší neodohraný zápas s reálnymi kurzami (DraftKings / záloha modelu). "
+            "⚠️ Každý podaný tip je záväzný – po odoslaní sa už nedá zmeniť ani stornovať."
         )
 
         tips = dennik_state["tips"]
@@ -1525,7 +1526,6 @@ def main() -> None:
         saved_lookup: dict[tuple[str, str, str, str], dict] = {
             (t.get("league", ""), t.get("home", ""), t.get("away", ""), t.get("match_date", "")): t
             for t in tips
-            if t.get("actual_ftr") is None
         }
 
         with st.spinner(f"Načítavam najbližšie zápasy pre {active_league}..."):
@@ -1556,22 +1556,24 @@ def main() -> None:
                     p_comb = fx_preds["combined"]
                     prob_line = f" &nbsp;·&nbsp; Model: 1 ({p_comb[0]:.0%}) · X ({p_comb[1]:.0%}) · 2 ({p_comb[2]:.0%})"
 
+                bm_odds = fx.get("bookmaker_odds")
+                odds_src_lbl = f"Kurzy: {bm_odds['provider']}" if isinstance(bm_odds, dict) else "Kurzy: Model"
+
                 existing_tip = saved_lookup.get((active_league, f_home, f_away, fx["match_date"]))
                 active_code = existing_tip.get("tip_code") if existing_tip else None
-                cancellable = can_cancel_tip(existing_tip) if existing_tip else True
+                is_locked = bool(existing_tip)
                 badge_bg = "rgba(56,189,248,0.16)" if is_dark else "#e0f2fe"
                 badge_fg = "#38bdf8" if is_dark else "#0369a1"
                 if existing_tip and active_code:
                     e_stake = float(existing_tip.get("stake", 0.0))
                     e_odds = float(existing_tip.get("odds", 1.0))
                     e_win = float(existing_tip.get("potential_win", round(e_stake * e_odds, 2)))
-                    lock_lbl = "" if cancellable else " · 🔒 Zápas už začal"
                     tip_badge_html = (
                         f"<div style='margin-bottom:6px;'>"
                         f"<span style='display:inline-block;background:{badge_bg};color:{badge_fg};"
                         f"padding:3px 10px;border-radius:8px;font-size:12.5px;font-weight:700;'>"
-                        f"🎯 Tvoj tip: {format_tip_text(active_code, f_home, f_away)} · "
-                        f"Vklad {e_stake:.2f} € (kurz {e_odds:.2f} → výhra {e_win:.2f} €){lock_lbl}</span></div>"
+                        f"🔒 Záväzný tip: {format_tip_text(active_code, f_home, f_away)} · "
+                        f"Vklad {e_stake:.2f} € (kurz {e_odds:.2f} → výhra {e_win:.2f} €)</span></div>"
                     )
                 else:
                     tip_badge_html = ""
@@ -1581,7 +1583,7 @@ def main() -> None:
                     top_l.markdown(
                         f"<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;'>"
                         f"<span style='font-size:16px;font-weight:700;color:{c_title};'>{h_img}{f_home} – {f_away}{a_img}</span>"
-                        f"<span style='font-size:12px;color:{c_muted};'>🕒 {fx['kickoff_str']}{prob_line}</span>"
+                        f"<span style='font-size:12px;color:{c_muted};'>🕒 {fx['kickoff_str']} · {odds_src_lbl}{prob_line}</span>"
                         f"</div>{tip_badge_html}",
                         unsafe_allow_html=True,
                     )
@@ -1595,7 +1597,7 @@ def main() -> None:
                         step=1.0,
                         format="%.2f",
                         key=f"stake_{active_league}_{fx['event_id']}",
-                        disabled=bool(existing_tip and not cancellable),
+                        disabled=is_locked,
                     )
 
                     btn_specs = [
@@ -1605,75 +1607,57 @@ def main() -> None:
                         ("X2", f"X2 · {f_away}/X", f"Výhra alebo remíza {f_away}"),
                         ("2", f"2 · {f_away}", f"Výhra {f_away}"),
                     ]
-                    if existing_tip and cancellable:
-                        b_cols = st.columns([1.15, 1.25, 0.9, 1.25, 1.15, 0.75])
-                    else:
-                        b_cols = st.columns([1.15, 1.25, 0.9, 1.25, 1.15])
+                    b_cols = st.columns([1.15, 1.25, 0.9, 1.25, 1.15])
 
                     for idx_b, (t_code, t_label, t_help) in enumerate(btn_specs):
                         is_sel = active_code == t_code
-                        f_odds = tip_fair_odds(t_code, p_comb)
+                        if isinstance(bm_odds, dict) and t_code in bm_odds:
+                            f_odds = float(bm_odds[t_code])
+                        else:
+                            f_odds = tip_fair_odds(t_code, p_comb)
                         btn_text = f"✓ {t_label}" if is_sel else f"{t_label} ({f_odds:.2f})"
                         if b_cols[idx_b].button(
                             btn_text,
                             key=f"dennik_{active_league}_{fx['event_id']}_{t_code}",
                             type="primary" if is_sel else "secondary",
-                            help=f"{t_help} · kurz {f_odds:.2f}" + (" (kliknutím stornuješ)" if is_sel and cancellable else ""),
-                            disabled=bool(existing_tip and not cancellable),
+                            help=f"{t_help} · kurz {f_odds:.2f}" + (" (záväzný tip)" if is_locked else ""),
+                            disabled=is_locked,
                             use_container_width=True,
                         ):
-                            if is_sel and existing_tip:
-                                ok, msg = cancel_journal_tip(existing_tip["id"], state=dennik_state)
-                                if ok:
-                                    st.session_state["dennik_ls_dirty"] = True
-                                st.toast(msg, icon="💶" if ok else "⚠️")
-                            else:
-                                ok, msg, _ = save_fixture_tip(
-                                    league=active_league,
-                                    season=season,
-                                    home=f_home,
-                                    away=f_away,
-                                    kickoff_str=fx["kickoff_str"],
-                                    match_date=fx["match_date"],
-                                    tip_code=t_code,
-                                    stake=stake_val,
-                                    odds=f_odds,
-                                    kickoff_utc_iso=fx.get("kickoff_utc_iso", ""),
-                                    state=dennik_state,
-                                )
-                                if ok:
-                                    st.session_state["dennik_ls_dirty"] = True
-                                    st.toast(
-                                        f"Tip uložený: {format_tip_text(t_code, f_home, f_away)} za {stake_val:.2f} €",
-                                        icon="📝",
-                                    )
-                                else:
-                                    st.toast(msg, icon="⚠️")
-                            st.rerun()
-
-                    if existing_tip and cancellable:
-                        if b_cols[5].button(
-                            "✕ Storno",
-                            key=f"dennik_cancel_{active_league}_{fx['event_id']}",
-                            help="Stornovať tip pred začiatkom zápasu a vrátiť vklad",
-                            use_container_width=True,
-                        ):
-                            ok, msg = cancel_journal_tip(existing_tip["id"], state=dennik_state)
+                            ok, msg, _ = save_fixture_tip(
+                                league=active_league,
+                                season=season,
+                                home=f_home,
+                                away=f_away,
+                                kickoff_str=fx["kickoff_str"],
+                                match_date=fx["match_date"],
+                                tip_code=t_code,
+                                stake=stake_val,
+                                odds=f_odds,
+                                kickoff_utc_iso=fx.get("kickoff_utc_iso", ""),
+                                state=dennik_state,
+                            )
                             if ok:
                                 st.session_state["dennik_ls_dirty"] = True
-                            st.toast(msg, icon="💶" if ok else "⚠️")
+                                st.toast(
+                                    f"Záväzný tip uložený: {format_tip_text(t_code, f_home, f_away)} za {stake_val:.2f} €",
+                                    icon="🔒",
+                                )
+                            else:
+                                st.toast(msg, icon="⚠️")
                             st.rerun()
 
         st.divider()
         hdr_tips_l, hdr_tips_r = st.columns([5.0, 1.5], vertical_alignment="center")
         hdr_tips_l.subheader("Moje uložené tipy")
-        if any(t.get("actual_ftr") is None and not can_cancel_tip(t) for t in tips):
+        if any(t.get("actual_ftr") is None and not is_match_upcoming(t) for t in tips):
             if hdr_tips_r.button("🔄 Overiť výsledky", key="refresh_tips_results", use_container_width=True):
                 st.rerun()
-        if not tips:
-            st.info("Zatiaľ nemáš uložené žiadne tipy. Zadaj vklad (1–100 €) a klikni na možnosť pri zápase vyššie.")
+        visible_tips = [t for t in tips if not t.get("archived")]
+        if not visible_tips:
+            st.info("Zatiaľ nemáš žiadne viditeľné tipy. Zadaj vklad (1–100 €) a klikni na možnosť pri zápase vyššie.")
         else:
-            for tip in tips:
+            for tip in visible_tips:
                 tid = tip["id"]
                 t_code = tip.get("tip_code", "")
                 t_stake = float(tip.get("stake", 0.0))
@@ -1687,7 +1671,7 @@ def main() -> None:
                 else:
                     res_info = f"⏳ Čaká sa · Možná výhra {t_pot:.2f} €"
 
-                cancellable_row = can_cancel_tip(tip)
+                is_upcoming_row = is_match_upcoming(tip)
                 with st.container(border=True):
                     c_info, c_pick, c_del = st.columns([4.6, 3.6, 1.4], vertical_alignment="center")
                     c_info.markdown(
@@ -1701,17 +1685,9 @@ def main() -> None:
                         unsafe_allow_html=True,
                     )
                     if actual is None:
-                        if cancellable_row:
-                            if c_del.button("✕ Stornovať", key=f"cancel_journal_{tid}", help="Vráti vklad na účet", use_container_width=True):
-                                ok, msg = cancel_journal_tip(tid, state=dennik_state)
-                                if ok:
-                                    st.session_state["dennik_ls_dirty"] = True
-                                st.toast(msg, icon="💶" if ok else "⚠️")
-                                st.rerun()
-                        else:
-                            c_del.caption("🔒 Prebieha")
+                        c_del.caption("⏳ Čaká na výkop" if is_upcoming_row else "🔒 Prebieha")
                     else:
-                        if c_del.button("🗑️ Zmazať", key=f"del_journal_{tid}", help="Odstrániť z histórie", use_container_width=True):
+                        if c_del.button("🗑️ Skryť", key=f"del_journal_{tid}", help="Skryť z histórie (započítava sa do štatistík)", use_container_width=True):
                             delete_journal_tip(tid, state=dennik_state)
                             st.session_state["dennik_ls_dirty"] = True
                             st.rerun()

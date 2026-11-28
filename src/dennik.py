@@ -107,6 +107,64 @@ def normalize_espn_team(name: str) -> str:
     return ESPN_TEAM_ALIASES.get(name, name)
 
 
+def _parse_american_to_decimal(raw_odds: object) -> float | None:
+    """Prevedie americký kurz (napr. '+285', -135) na európsky desatinný kurz."""
+    if raw_odds is None:
+        return None
+    try:
+        val = int(str(raw_odds).strip().replace("+", ""))
+    except (TypeError, ValueError):
+        return None
+    if val == 0:
+        return None
+    dec = (1.0 + val / 100.0) if val > 0 else (1.0 + 100.0 / abs(val))
+    dec = round(dec, 2)
+    return dec if dec >= 1.01 else None
+
+
+def _extract_espn_odds(comp: dict) -> dict | None:
+    """Vytiahne reálne kurzy (1, 1X, X, X2, 2) z ESPN scoreboard objektu."""
+    odds_list = comp.get("odds")
+    if not isinstance(odds_list, list) or not odds_list:
+        return None
+    odds_obj = odds_list[0]
+    if not isinstance(odds_obj, dict):
+        return None
+
+    ml = odds_obj.get("moneyline") or {}
+
+    def _pick_ml(side: str, fallback_key: str) -> float | None:
+        side_obj = ml.get(side) if isinstance(ml, dict) else None
+        if isinstance(side_obj, dict):
+            for phase in ("close", "open"):
+                raw = (side_obj.get(phase) or {}).get("odds")
+                parsed = _parse_american_to_decimal(raw)
+                if parsed is not None:
+                    return parsed
+        fb_obj = odds_obj.get(fallback_key)
+        if isinstance(fb_obj, dict):
+            return _parse_american_to_decimal(fb_obj.get("moneyLine"))
+        return None
+
+    o1 = _pick_ml("home", "homeTeamOdds")
+    ox = _pick_ml("draw", "drawOdds")
+    o2 = _pick_ml("away", "awayTeamOdds")
+    if o1 is None or ox is None or o2 is None:
+        return None
+
+    o1x = round(max(1.01, 1.0 / (1.0 / o1 + 1.0 / ox)), 2)
+    ox2 = round(max(1.01, 1.0 / (1.0 / ox + 1.0 / o2)), 2)
+    provider_name = (odds_obj.get("provider") or {}).get("name") or "Bookmaker"
+    return {
+        "1": o1,
+        "1X": o1x,
+        "X": ox,
+        "X2": ox2,
+        "2": o2,
+        "provider": str(provider_name),
+    }
+
+
 def _fetch_espn_day(code: str, day_str: str) -> list[dict]:
     url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard?dates={day_str}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -173,6 +231,7 @@ def fetch_next_match_per_team(league: str, days_ahead: int = 14) -> list[dict]:
                     "match_date": dt_local.strftime("%Y-%m-%d"),
                     "home": normalize_espn_team(home_raw),
                     "away": normalize_espn_team(away_raw),
+                    "bookmaker_odds": _extract_espn_odds(comps[0]),
                 }
             )
 
@@ -226,13 +285,13 @@ def tip_fair_odds(tip_code: str, probs: tuple[float, float, float]) -> float:
     return round(1.0 / p, 2)
 
 
-def can_cancel_tip(tip: dict, now_utc: datetime | None = None) -> bool:
-    """Tip je možné stornovať iba ak ešte nebol vyhodnotený a zápas ešte nezačal."""
+def is_match_upcoming(tip: dict, now_utc: datetime | None = None) -> bool:
+    """Vráti True, iba ak zápas ešte nebol vyhodnotený a jeho výkop je v budúcnosti."""
     if tip.get("actual_ftr") is not None:
         return False
     iso = tip.get("kickoff_utc_iso")
     if not iso:
-        return True
+        return False
     try:
         kickoff = datetime.fromisoformat(str(iso))
         if kickoff.tzinfo is None:
@@ -240,7 +299,12 @@ def can_cancel_tip(tip: dict, now_utc: datetime | None = None) -> bool:
         ref_now = now_utc or datetime.now(timezone.utc)
         return ref_now < kickoff
     except ValueError:
-        return True
+        return False
+
+
+def can_cancel_tip(tip: dict, now_utc: datetime | None = None) -> bool:
+    """Podané tipy sú záväzné a nedajú sa stornovať (ochrana proti podvádzaniu)."""
+    return False
 
 
 def load_journal_tips(path: Path = TIPS_JOURNAL_JSON) -> list[dict]:
@@ -304,7 +368,7 @@ def save_fixture_tip(
     wallet_path: Path = WALLET_JSON,
     state: dict | None = None,
 ) -> tuple[bool, str, dict | None]:
-    """Uloží alebo aktualizuje tip pre budúci zápas a odráta vklad zo zostatku."""
+    """Uloží záväzný tip pre budúci zápas a odráta vklad zo zostatku."""
     if tip_code not in TIP_LABELS:
         return False, f"Neplatný tip: {tip_code}", None
 
@@ -312,31 +376,24 @@ def save_fixture_tip(
     if stake_val < 1.0 or stake_val > 100.0:
         return False, "Vklad musí byť od 1.00 € do 100.00 €.", None
 
+    odds_val = round(float(odds), 2)
+    if odds_val < 1.01 or odds_val > 100.0:
+        return False, "Neplatný kurz zápasu.", None
+
+    if not is_match_upcoming({"actual_ftr": None, "kickoff_utc_iso": kickoff_utc_iso}):
+        return False, "Zápas už začal alebo nemá platný čas výkopu – tip sa už nedá podať.", None
+
     tips, balance = _read_state(state, path, wallet_path)
     now_str = datetime.now().strftime("%d. %m. %Y %H:%M")
 
     for tip in tips:
         if (
-            tip.get("actual_ftr") is None
-            and tip.get("league") == league
+            tip.get("league") == league
             and tip.get("home") == home
             and tip.get("away") == away
             and tip.get("match_date") == match_date
         ):
-            if not can_cancel_tip(tip):
-                return False, "Zápas už začal, tip sa už nedá zmeniť.", None
-            old_stake = round(float(tip.get("stake", 0.0)), 2)
-            available = round(balance + old_stake, 2)
-            if stake_val > available:
-                return False, f"Nedostatok prostriedkov (k dispozícii {available:.2f} €).", None
-            new_balance = round(available - stake_val, 2)
-            tip["tip_code"] = tip_code
-            tip["stake"] = stake_val
-            tip["odds"] = round(float(odds), 2)
-            tip["potential_win"] = round(stake_val * float(odds), 2)
-            tip["updated_at"] = now_str
-            _write_state(tips, new_balance, state, path, wallet_path)
-            return True, "Tip aktualizovaný.", tip
+            return False, "Na tento zápas už máš podaný záväzný tip – nedá sa zmeniť ani stornovať.", None
 
     if stake_val > balance:
         return False, f"Nedostatok prostriedkov na účte (zostatok {balance:.2f} €).", None
@@ -354,15 +411,16 @@ def save_fixture_tip(
         "match_date": match_date,
         "tip_code": tip_code,
         "stake": stake_val,
-        "odds": round(float(odds), 2),
-        "potential_win": round(stake_val * float(odds), 2),
+        "odds": odds_val,
+        "potential_win": round(stake_val * odds_val, 2),
         "payout": None,
         "actual_ftr": None,
         "actual_score": None,
+        "archived": False,
     }
     tips.insert(0, entry)
     _write_state(tips, new_balance, state, path, wallet_path)
-    return True, "Tip uložený.", entry
+    return True, "Tip uložený (záväzný).", entry
 
 
 def cancel_journal_tip(
@@ -372,18 +430,8 @@ def cancel_journal_tip(
     now_utc: datetime | None = None,
     state: dict | None = None,
 ) -> tuple[bool, str]:
-    """Stornuje tip pred začiatkom zápasu a vráti vklad na účet."""
-    tips, balance = _read_state(state, path, wallet_path)
-    target = next((t for t in tips if t.get("id") == tip_id), None)
-    if target is None:
-        return False, "Tip sa nenašiel."
-    if not can_cancel_tip(target, now_utc=now_utc):
-        return False, "Zápas už začal alebo bol vyhodnotený – tip už nie je možné stornovať."
-
-    refund = round(float(target.get("stake", 0.0)), 2)
-    new_tips = [t for t in tips if t.get("id") != tip_id]
-    _write_state(new_tips, round(balance + refund, 2), state, path, wallet_path)
-    return True, f"Tip stornovaný, vrátených {refund:.2f} €."
+    """Storno je zablokované: podané tipy sú záväzné, aby používatelia nemohli podvádzať."""
+    return False, "Podaný tip je záväzný a nedá sa stornovať."
 
 
 def delete_journal_tip(
@@ -391,11 +439,16 @@ def delete_journal_tip(
     path: Path = TIPS_JOURNAL_JSON,
     state: dict | None = None,
 ) -> None:
-    """Odstráni už vyhodnotený tip z histórie denníka (bez zmeny zostatku)."""
+    """Skryje už vyhodnotený tip z histórie UI, no ponechá ho v štatistikách leaderboardu."""
     if state is not None:
-        state["tips"] = [t for t in state.get("tips", []) if t.get("id") != tip_id]
+        for t in state.get("tips", []):
+            if t.get("id") == tip_id and t.get("actual_ftr") in ("H", "D", "A"):
+                t["archived"] = True
         return
-    tips = [t for t in load_journal_tips(path) if t.get("id") != tip_id]
+    tips = load_journal_tips(path)
+    for t in tips:
+        if t.get("id") == tip_id and t.get("actual_ftr") in ("H", "D", "A"):
+            t["archived"] = True
     save_journal_tips(tips, path)
 
 
@@ -430,11 +483,22 @@ def ensure_player_identity(state: dict) -> None:
     state["nickname_set"] = bool(state.get("nickname_set", False))
 
 
+def _canonical_balance(tips: list[dict]) -> float:
+    total_stakes = sum(float(t.get("stake", 0.0)) for t in tips)
+    total_payouts = sum(
+        float(t.get("payout") or 0.0)
+        for t in tips
+        if t.get("actual_ftr") in ("H", "D", "A")
+    )
+    return round(max(0.0, INITIAL_BALANCE - total_stakes + total_payouts), 2)
+
+
 def compute_player_summary(state: dict) -> dict:
     """Vypočíta štatistiky používateľa pre leaderboard."""
     ensure_player_identity(state)
     tips = state.get("tips", [])
-    balance = round(max(0.0, float(state.get("balance", INITIAL_BALANCE))), 2)
+    raw_balance = round(max(0.0, float(state.get("balance", INITIAL_BALANCE))), 2)
+    balance = min(raw_balance, _canonical_balance(tips))
     in_play = round(sum(float(t.get("stake", 0.0)) for t in tips if t.get("actual_ftr") is None), 2)
     resolved = [t for t in tips if t.get("actual_ftr") in ("H", "D", "A")]
     hits = sum(1 for t in resolved if is_tip_hit(t.get("tip_code", ""), t.get("actual_ftr", "")))
@@ -554,16 +618,15 @@ def migrate_legacy_dennik_state(parsed_ls: dict) -> tuple[dict, bool]:
     version = int(parsed_ls.get("v", 1)) if str(parsed_ls.get("v", 1)).isdigit() else 1
     migrated = False
     if version < 2:
-        total_stakes = sum(float(t.get("stake", 0.0)) for t in tips)
-        total_payouts = sum(
-            float(t.get("payout") or 0.0)
-            for t in tips
-            if t.get("actual_ftr") in ("H", "D", "A")
-        )
-        recomputed = round(max(0.0, INITIAL_BALANCE - total_stakes + total_payouts), 2)
+        recomputed = _canonical_balance(tips)
         if balance > recomputed:
             balance = recomputed
         migrated = True
+    else:
+        recomputed = _canonical_balance(tips)
+        if balance > recomputed:
+            balance = recomputed
+            migrated = True
 
     out = {
         "v": 2,
@@ -616,7 +679,7 @@ def _fetch_espn_finished_results(tips: list[dict]) -> dict[tuple[str, str, str],
     for tip in tips:
         if tip.get("actual_ftr") is not None:
             continue
-        if can_cancel_tip(tip, now_utc=now_utc):
+        if is_match_upcoming(tip, now_utc=now_utc):
             continue
         league = tip.get("league", "")
         code = ESPN_LEAGUE_CODES.get(league)
@@ -686,7 +749,7 @@ def resolve_journal_tips(
 ) -> tuple[list[dict], bool]:
     """Automaticky vyhodnotí tipy podľa odohraných zápasov v `matches` alebo ESPN API a pripíše výhru."""
     espn_results: dict[tuple[str, str, str], list[tuple[date, str, str]]] = {}
-    if fetch_espn and any(t.get("actual_ftr") is None and not can_cancel_tip(t) for t in tips):
+    if fetch_espn and any(t.get("actual_ftr") is None and not is_match_upcoming(t) for t in tips):
         espn_results = _fetch_espn_finished_results(tips)
 
     with _JOURNAL_LOCK:
@@ -731,7 +794,7 @@ def resolve_journal_tips(
                     changed = True
                     continue
 
-            if espn_results and not can_cancel_tip(tip):
+            if espn_results and not is_match_upcoming(tip):
                 key = (tip.get("league", ""), tip.get("home", ""), tip.get("away", ""))
                 candidates = espn_results.get(key, [])
                 if not candidates:
