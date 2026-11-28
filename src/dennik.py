@@ -364,6 +364,7 @@ def save_fixture_tip(
     stake: float = 10.0,
     odds: float = 2.0,
     kickoff_utc_iso: str = "",
+    odds_source: str = "Model",
     path: Path = TIPS_JOURNAL_JSON,
     wallet_path: Path = WALLET_JSON,
     state: dict | None = None,
@@ -417,6 +418,8 @@ def save_fixture_tip(
         "actual_ftr": None,
         "actual_score": None,
         "archived": False,
+        "odds_source": odds_source,
+        "odds_recalculated_real": odds_source != "Model",
     }
     tips.insert(0, entry)
     _write_state(tips, new_balance, state, path, wallet_path)
@@ -737,6 +740,99 @@ def _fetch_espn_finished_results(tips: list[dict]) -> dict[tuple[str, str, str],
             ftr = "H" if h_score > a_score else ("D" if h_score == a_score else "A")
             results.setdefault((league, home, away), []).append((ev_date, ftr, f"{h_score}:{a_score}"))
     return results
+
+
+def _real_odds_for_tip(tip_code: str, row: pd.Series) -> tuple[float, str] | None:
+    """Vypočíta reálny kurz (Bet365 alebo Pinnacle fallback) pre daný tip z riadku `matches`."""
+    pairs = [
+        ("Bet365", ("odds_h", "odds_d", "odds_a")),
+        ("Pinnacle", ("ps_h", "ps_d", "ps_a")),
+    ]
+    for src_name, (ch, cd, ca) in pairs:
+        try:
+            o1 = float(row.get(ch))
+            ox = float(row.get(cd))
+            o2 = float(row.get(ca))
+        except (TypeError, ValueError):
+            continue
+        if not (pd.notna(o1) and pd.notna(ox) and pd.notna(o2)) or min(o1, ox, o2) <= 1.0:
+            continue
+        if tip_code == "1":
+            return round(o1, 2), src_name
+        if tip_code == "X":
+            return round(ox, 2), src_name
+        if tip_code == "2":
+            return round(o2, 2), src_name
+        if tip_code == "1X":
+            return round(max(1.01, 1.0 / (1.0 / o1 + 1.0 / ox)), 2), src_name
+        if tip_code == "X2":
+            return round(max(1.01, 1.0 / (1.0 / ox + 1.0 / o2)), 2), src_name
+    return None
+
+
+def recalculate_tips_with_real_odds(
+    state: dict,
+    matches_by_league: dict[str, pd.DataFrame],
+) -> bool:
+    """Prepočíta doterajšie tipy zadané ešte podľa modelových kurzov na reálne kurzy (Bet365 / Pinnacle)."""
+    tips = state.get("tips", [])
+    if not tips:
+        return False
+
+    changed = False
+    delta_payout = 0.0
+
+    for tip in tips:
+        if tip.get("odds_recalculated_real"):
+            continue
+        if str(tip.get("odds_source", "")).lower() not in ("", "model"):
+            tip["odds_recalculated_real"] = True
+            changed = True
+            continue
+
+        df = matches_by_league.get(tip.get("league", ""))
+        if df is None or df.empty:
+            continue
+
+        cand = df[
+            (df["season"].astype(str) == str(tip.get("season")))
+            & (df["home_team"] == tip.get("home"))
+            & (df["away_team"] == tip.get("away"))
+        ]
+        if tip.get("match_date"):
+            target_dt = pd.to_datetime(tip["match_date"], errors="coerce")
+            if pd.notna(target_dt):
+                cand = cand[pd.to_datetime(cand["date"]) >= target_dt - pd.Timedelta(days=2)]
+        if cand.empty:
+            continue
+
+        row = cand.sort_values("date").iloc[0]
+        res_odds = _real_odds_for_tip(tip.get("tip_code", ""), row)
+        if res_odds is None:
+            continue
+        real_odds, src_name = res_odds
+        stake_val = float(tip.get("stake", 0.0))
+
+        tip["odds"] = real_odds
+        tip["potential_win"] = round(stake_val * real_odds, 2)
+        tip["odds_source"] = src_name
+        tip["odds_recalculated_real"] = True
+
+        actual = tip.get("actual_ftr")
+        if actual in ("H", "D", "A"):
+            old_payout = float(tip.get("payout") or 0.0)
+            new_payout = round(stake_val * real_odds, 2) if (stake_val > 0 and is_tip_hit(tip.get("tip_code", ""), actual)) else 0.0
+            tip["payout"] = new_payout
+            delta_payout += (new_payout - old_payout)
+
+        changed = True
+
+    if changed and delta_payout != 0.0:
+        cur_bal = float(state.get("balance", INITIAL_BALANCE))
+        new_bal = round(max(0.0, cur_bal + delta_payout), 2)
+        state["balance"] = min(new_bal, _canonical_balance(tips))
+
+    return changed
 
 
 def resolve_journal_tips(

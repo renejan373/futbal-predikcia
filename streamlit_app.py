@@ -1460,11 +1460,19 @@ def main() -> None:
 
         tips = dennik_state["tips"]
         if tips:
-            matches_by_lg: dict[str, pd.DataFrame] = {}
-            for lg in {t.get("league") for t in tips if t.get("league") in LEAGUES and t.get("actual_ftr") is None}:
-                matches_by_lg[lg] = load_matches(lg)
+            need_leagues = {
+                t.get("league")
+                for t in tips
+                if t.get("league") in LEAGUES
+                and (
+                    t.get("actual_ftr") is None
+                    or (not t.get("odds_recalculated_real") and str(t.get("odds_source", "")).lower() in ("", "model"))
+                )
+            }
+            matches_by_lg: dict[str, pd.DataFrame] = {lg: load_matches(lg) for lg in need_leagues}
             tips, changed = resolve_journal_tips(tips, matches_by_lg, state=dennik_state)
-            if changed:
+            recalc_changed = _dennik_mod.recalculate_tips_with_real_odds(dennik_state, matches_by_lg)
+            if changed or recalc_changed:
                 st.session_state["dennik_ls_dirty"] = True
 
         balance = float(dennik_state["balance"])
@@ -1635,6 +1643,7 @@ def main() -> None:
                                 stake=stake_val,
                                 odds=f_odds,
                                 kickoff_utc_iso=fx.get("kickoff_utc_iso", ""),
+                                odds_source=bm_odds["provider"] if isinstance(bm_odds, dict) else "Model",
                                 state=dennik_state,
                             )
                             if ok:
@@ -1693,6 +1702,19 @@ def main() -> None:
                             st.rerun()
 
     elif active_section == "🏆 Leaderboard":
+        tips_lb = dennik_state.get("tips", [])
+        if tips_lb:
+            need_lb_lgs = {
+                t.get("league")
+                for t in tips_lb
+                if t.get("league") in LEAGUES
+                and not t.get("odds_recalculated_real")
+                and str(t.get("odds_source", "")).lower() in ("", "model")
+            }
+            if need_lb_lgs:
+                lb_matches = {lg: load_matches(lg) for lg in need_lb_lgs}
+                if _dennik_mod.recalculate_tips_with_real_odds(dennik_state, lb_matches):
+                    st.session_state["dennik_ls_dirty"] = True
         _dennik_mod.sync_user_to_leaderboard(dennik_state)
         st.caption(
             "Poradie tipérov podľa celkovej bilancie (Zostatok + V hre), zostatku alebo úspešnosti tipov. "
