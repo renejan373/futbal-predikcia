@@ -669,6 +669,7 @@ def main() -> None:
         st.session_state["dennik_state"] = {
             "balance": _dennik_mod.INITIAL_BALANCE,
             "tips": [],
+            "settled_ids": [],
         }
     dennik_state: dict = st.session_state["dennik_state"]
 
@@ -685,6 +686,13 @@ def main() -> None:
                             dennik_state["balance"] = round(max(0.0, float(parsed_ls["balance"])), 2)
                         if isinstance(parsed_ls.get("tips"), list):
                             dennik_state["tips"] = parsed_ls["tips"]
+                        if isinstance(parsed_ls.get("settled_ids"), list):
+                            dennik_state["settled_ids"] = parsed_ls["settled_ids"]
+                        else:
+                            dennik_state["settled_ids"] = [
+                                t["id"] for t in dennik_state["tips"]
+                                if t.get("id") and t.get("actual_ftr") is not None
+                            ]
                     st.session_state["dennik_ls_hydrated"] = True
                 else:
                     checks = st.session_state.get("dennik_ls_checks", 0) + 1
@@ -1643,7 +1651,11 @@ def main() -> None:
         seq = st.session_state.get("dennik_ls_seq", 0) + 1
         st.session_state["dennik_ls_seq"] = seq
         payload = json.dumps(
-            {"balance": float(dennik_state["balance"]), "tips": dennik_state["tips"]},
+            {
+                "balance": float(dennik_state["balance"]),
+                "tips": dennik_state["tips"],
+                "settled_ids": dennik_state.get("settled_ids", []),
+            },
             ensure_ascii=False,
         )
         local_storage.setItem("futbal_dennik_state", payload, key=f"ls_save_{seq}")

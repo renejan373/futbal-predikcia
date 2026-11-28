@@ -403,6 +403,8 @@ def reset_wallet_and_tips(
     state: dict | None = None,
 ) -> None:
     """Obnoví zostatok na 100.00 € a vymaže všetky tipy."""
+    if state is not None:
+        state["settled_ids"] = []
     _write_state([], INITIAL_BALANCE, state, path, wallet_path)
 
 
@@ -523,16 +525,18 @@ def resolve_journal_tips(
         if state is not None:
             tips = state.setdefault("tips", [])
             balance = round(max(0.0, float(state.get("balance", INITIAL_BALANCE))), 2)
+            settled_ids = set(state.setdefault("settled_ids", []))
         else:
             if tips_path is not None and tips_path.exists():
                 tips = load_journal_tips(tips_path)
             balance = load_balance(wallet_path)
+            settled_ids = set()
 
         changed = False
         balance_changed = False
 
         for tip in tips:
-            if tip.get("actual_ftr") is not None:
+            if tip.get("actual_ftr") is not None or tip.get("id") in settled_ids:
                 continue
             df = matches_by_league.get(tip.get("league", ""))
             if df is not None and not df.empty:
@@ -549,6 +553,8 @@ def resolve_journal_tips(
                 if not cand.empty:
                     row = cand.sort_values("date").iloc[0]
                     payout = _settle_tip(tip, str(row["ftr"]), f"{int(row['fthg'])}:{int(row['ftag'])}")
+                    if tip.get("id"):
+                        settled_ids.add(tip["id"])
                     if payout > 0:
                         balance = round(balance + payout, 2)
                         balance_changed = True
@@ -574,6 +580,8 @@ def resolve_journal_tips(
                 if matched:
                     _, ftr, score_str = matched
                     payout = _settle_tip(tip, ftr, score_str)
+                    if tip.get("id"):
+                        settled_ids.add(tip["id"])
                     if payout > 0:
                         balance = round(balance + payout, 2)
                         balance_changed = True
@@ -581,6 +589,7 @@ def resolve_journal_tips(
 
         if state is not None:
             state["tips"] = tips
+            state["settled_ids"] = sorted(settled_ids)
             if balance_changed:
                 state["balance"] = balance
         else:
