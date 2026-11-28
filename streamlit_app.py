@@ -1390,9 +1390,8 @@ def main() -> None:
             for lg in {t.get("league") for t in tips if t.get("league") in LEAGUES and t.get("actual_ftr") is None}:
                 _, _, lg_matches, _ = load_data(lg)
                 matches_by_lg[lg] = lg_matches
-            tips, changed = resolve_journal_tips(tips, matches_by_lg)
+            tips, changed = resolve_journal_tips(tips, matches_by_lg, tips_path=_dennik_mod.TIPS_JOURNAL_JSON)
             if changed:
-                save_journal_tips(tips)
                 st.session_state["dennik_ls_dirty"] = True
 
         balance = load_balance()

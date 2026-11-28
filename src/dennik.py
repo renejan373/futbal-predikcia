@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import threading
 import urllib.request
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -17,6 +18,7 @@ from src.config import DATA_DIR, TEAM_ALIASES
 TIPS_JOURNAL_JSON: Path = DATA_DIR / "tips_journal.json"
 WALLET_JSON: Path = DATA_DIR / "wallet.json"
 INITIAL_BALANCE: float = 100.0
+_JOURNAL_LOCK = threading.Lock()
 
 ESPN_LEAGUE_CODES: dict[str, str] = {
     "Premier League": "eng.1",
@@ -474,65 +476,73 @@ def resolve_journal_tips(
     matches_by_league: dict[str, pd.DataFrame],
     wallet_path: Path = WALLET_JSON,
     fetch_espn: bool = True,
+    tips_path: Path | None = None,
 ) -> tuple[list[dict], bool]:
     """Automaticky vyhodnotí tipy podľa odohraných zápasov v `matches` alebo ESPN API a pripíše výhru."""
-    changed = False
-    balance = load_balance(wallet_path)
-    balance_changed = False
-
-    for tip in tips:
-        if tip.get("actual_ftr") is not None:
-            continue
-        df = matches_by_league.get(tip.get("league", ""))
-        if df is None or df.empty:
-            continue
-
-        cand = df[
-            (df["season"].astype(str) == str(tip.get("season")))
-            & (df["home_team"] == tip.get("home"))
-            & (df["away_team"] == tip.get("away"))
-        ]
-        if tip.get("match_date"):
-            target_dt = pd.to_datetime(tip["match_date"], errors="coerce")
-            if pd.notna(target_dt):
-                cand = cand[pd.to_datetime(cand["date"]) >= target_dt - pd.Timedelta(days=2)]
-
-        if not cand.empty:
-            row = cand.sort_values("date").iloc[0]
-            payout = _settle_tip(tip, str(row["ftr"]), f"{int(row['fthg'])}:{int(row['ftag'])}")
-            if payout > 0:
-                balance = round(balance + payout, 2)
-                balance_changed = True
-            changed = True
-
+    espn_results: dict[tuple[str, str, str], list[tuple[date, str, str]]] = {}
     if fetch_espn and any(t.get("actual_ftr") is None and not can_cancel_tip(t) for t in tips):
         espn_results = _fetch_espn_finished_results(tips)
+
+    with _JOURNAL_LOCK:
+        # Ak sa pracuje so súborom na disku, znova ho načítame pod zámkom,
+        # aby súbežný rerun nevyhodnotil ten istý tip dvakrát.
+        if tips_path is not None and tips_path.exists():
+            tips = load_journal_tips(tips_path)
+
+        changed = False
+        balance = load_balance(wallet_path)
+        balance_changed = False
+
         for tip in tips:
             if tip.get("actual_ftr") is not None:
                 continue
-            key = (tip.get("league", ""), tip.get("home", ""), tip.get("away", ""))
-            candidates = espn_results.get(key, [])
-            if not candidates:
-                continue
-            tip_date_str = tip.get("match_date", "")
-            matched = None
-            if tip_date_str:
-                try:
-                    tip_d = date.fromisoformat(tip_date_str)
-                    matched = next((c for c in candidates if abs((c[0] - tip_d).days) <= 2), None)
-                except ValueError:
+            df = matches_by_league.get(tip.get("league", ""))
+            if df is not None and not df.empty:
+                cand = df[
+                    (df["season"].astype(str) == str(tip.get("season")))
+                    & (df["home_team"] == tip.get("home"))
+                    & (df["away_team"] == tip.get("away"))
+                ]
+                if tip.get("match_date"):
+                    target_dt = pd.to_datetime(tip["match_date"], errors="coerce")
+                    if pd.notna(target_dt):
+                        cand = cand[pd.to_datetime(cand["date"]) >= target_dt - pd.Timedelta(days=2)]
+
+                if not cand.empty:
+                    row = cand.sort_values("date").iloc[0]
+                    payout = _settle_tip(tip, str(row["ftr"]), f"{int(row['fthg'])}:{int(row['ftag'])}")
+                    if payout > 0:
+                        balance = round(balance + payout, 2)
+                        balance_changed = True
+                    changed = True
+                    continue
+
+            if espn_results and not can_cancel_tip(tip):
+                key = (tip.get("league", ""), tip.get("home", ""), tip.get("away", ""))
+                candidates = espn_results.get(key, [])
+                if not candidates:
+                    continue
+                tip_date_str = tip.get("match_date", "")
+                matched = None
+                if tip_date_str:
+                    try:
+                        tip_d = date.fromisoformat(tip_date_str)
+                        matched = next((c for c in candidates if abs((c[0] - tip_d).days) <= 2), None)
+                    except ValueError:
+                        matched = candidates[0]
+                else:
                     matched = candidates[0]
-            else:
-                matched = candidates[0]
 
-            if matched:
-                _, ftr, score_str = matched
-                payout = _settle_tip(tip, ftr, score_str)
-                if payout > 0:
-                    balance = round(balance + payout, 2)
-                    balance_changed = True
-                changed = True
+                if matched:
+                    _, ftr, score_str = matched
+                    payout = _settle_tip(tip, ftr, score_str)
+                    if payout > 0:
+                        balance = round(balance + payout, 2)
+                        balance_changed = True
+                    changed = True
 
-    if balance_changed:
-        save_balance(balance, wallet_path)
-    return tips, changed
+        if changed and tips_path is not None:
+            save_journal_tips(tips, tips_path)
+        if balance_changed:
+            save_balance(balance, wallet_path)
+        return tips, changed
