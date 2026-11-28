@@ -17,8 +17,10 @@ from src.config import DATA_DIR, TEAM_ALIASES
 
 TIPS_JOURNAL_JSON: Path = DATA_DIR / "tips_journal.json"
 WALLET_JSON: Path = DATA_DIR / "wallet.json"
+LEADERBOARD_JSON: Path = DATA_DIR / "leaderboard.json"
 INITIAL_BALANCE: float = 100.0
 _JOURNAL_LOCK = threading.Lock()
+_LEADERBOARD_LOCK = threading.Lock()
 
 ESPN_LEAGUE_CODES: dict[str, str] = {
     "Premier League": "eng.1",
@@ -409,6 +411,113 @@ def reset_wallet_and_tips(
     _write_state([], INITIAL_BALANCE, state, path, wallet_path)
 
 
+def sanitize_nickname(raw: str, fallback_id: str = "") -> str:
+    """Očistí prezývku používateľa pre zobrazenie na leaderboarde."""
+    cleaned = " ".join(str(raw or "").strip().split())[:24]
+    if cleaned:
+        return cleaned
+    return f"Tipér #{fallback_id[:4]}" if fallback_id else "Tipér"
+
+
+def ensure_player_identity(state: dict) -> None:
+    """Zabezpečí, že relácia má unikátne `player_id` a predvolenú prezývku."""
+    pid = str(state.get("player_id") or "").strip()
+    if not pid:
+        pid = uuid.uuid4().hex[:12]
+        state["player_id"] = pid
+    if not state.get("nickname"):
+        state["nickname"] = f"Tipér #{pid[:4]}"
+    state["nickname_set"] = bool(state.get("nickname_set", False))
+
+
+def compute_player_summary(state: dict) -> dict:
+    """Vypočíta štatistiky používateľa pre leaderboard."""
+    ensure_player_identity(state)
+    tips = state.get("tips", [])
+    balance = round(max(0.0, float(state.get("balance", INITIAL_BALANCE))), 2)
+    in_play = round(sum(float(t.get("stake", 0.0)) for t in tips if t.get("actual_ftr") is None), 2)
+    resolved = [t for t in tips if t.get("actual_ftr") in ("H", "D", "A")]
+    hits = sum(1 for t in resolved if is_tip_hit(t.get("tip_code", ""), t.get("actual_ftr", "")))
+    resolved_count = len(resolved)
+    total_tips = len(tips)
+    total_value = round(balance + in_play, 2)
+    profit = round(total_value - INITIAL_BALANCE, 2)
+    accuracy = round((hits / resolved_count) * 100.0, 1) if resolved_count else 0.0
+    return {
+        "player_id": state["player_id"],
+        "nickname": sanitize_nickname(state.get("nickname", ""), state["player_id"]),
+        "balance": balance,
+        "in_play": in_play,
+        "total_value": total_value,
+        "profit": profit,
+        "hits": hits,
+        "resolved": resolved_count,
+        "total_tips": total_tips,
+        "accuracy": accuracy,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def sync_user_to_leaderboard(state: dict, path: Path = LEADERBOARD_JSON, force: bool = False) -> bool:
+    """Zapíše alebo aktualizuje záznam používateľa na zdieľanom leaderboarde."""
+    ensure_player_identity(state)
+    is_participant = bool(state.get("tips")) or bool(state.get("nickname_set"))
+    with _LEADERBOARD_LOCK:
+        entries: dict[str, dict] = {}
+        if path.exists():
+            try:
+                loaded = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    entries = loaded
+            except (json.JSONDecodeError, OSError):
+                entries = {}
+
+        pid = state["player_id"]
+        if not force and not is_participant and pid not in entries:
+            return False
+
+        entries[pid] = compute_player_summary(state)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+        return True
+
+
+def load_leaderboard(sort_by: str = "total_value", path: Path = LEADERBOARD_JSON) -> list[dict]:
+    """Načíta a zoradí rebríček používateľov."""
+    with _LEADERBOARD_LOCK:
+        if not path.exists():
+            return []
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return []
+        if not isinstance(loaded, dict):
+            return []
+        rows = [dict(v) for v in loaded.values() if isinstance(v, dict)]
+
+    if sort_by == "balance":
+        rows.sort(key=lambda r: (-float(r.get("balance", 0.0)), -float(r.get("total_value", 0.0)), -int(r.get("hits", 0))))
+    elif sort_by == "accuracy":
+        rows.sort(
+            key=lambda r: (
+                0 if int(r.get("resolved", 0)) > 0 else 1,
+                -float(r.get("accuracy", 0.0)),
+                -int(r.get("hits", 0)),
+                -float(r.get("total_value", 0.0)),
+            )
+        )
+    else:
+        rows.sort(
+            key=lambda r: (
+                -float(r.get("total_value", 0.0)),
+                -int(r.get("hits", 0)),
+                -float(r.get("accuracy", 0.0)),
+                -int(r.get("resolved", 0)),
+            )
+        )
+    return rows
+
+
 def migrate_legacy_dennik_state(parsed_ls: dict) -> tuple[dict, bool]:
     """Zmigruje starý stav denníka z LocalStorage na v2 bez zdvojených výhier."""
     raw_tips = parsed_ls.get("tips")
@@ -456,12 +565,17 @@ def migrate_legacy_dennik_state(parsed_ls: dict) -> tuple[dict, bool]:
             balance = recomputed
         migrated = True
 
-    return {
+    out = {
         "v": 2,
+        "player_id": str(parsed_ls.get("player_id") or "").strip(),
+        "nickname": str(parsed_ls.get("nickname") or "").strip(),
+        "nickname_set": bool(parsed_ls.get("nickname_set", False)),
         "balance": balance,
         "tips": tips,
         "settled_ids": sorted(settled_ids),
-    }, migrated
+    }
+    ensure_player_identity(out)
+    return out, migrated
 
 
 def is_tip_hit(tip_code: str, actual_ftr: str) -> bool:

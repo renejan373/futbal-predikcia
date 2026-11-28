@@ -7,6 +7,7 @@ Spustenie:
 from __future__ import annotations
 
 import concurrent.futures
+import html as html_lib
 import json
 import threading
 import time
@@ -717,6 +718,7 @@ def main() -> None:
             "settled_ids": [],
         }
     dennik_state: dict = st.session_state["dennik_state"]
+    _dennik_mod.ensure_player_identity(dennik_state)
 
     local_storage = None
     if LocalStorage is not None:
@@ -730,6 +732,7 @@ def main() -> None:
                         migrated_state, was_migrated = _dennik_mod.migrate_legacy_dennik_state(parsed_ls)
                         dennik_state.clear()
                         dennik_state.update(migrated_state)
+                        _dennik_mod.sync_user_to_leaderboard(dennik_state)
                         if was_migrated:
                             st.session_state["dennik_ls_dirty"] = True
                     st.session_state["dennik_ls_hydrated"] = True
@@ -747,6 +750,7 @@ def main() -> None:
         "📈 Grafy",
         "🏥 Zranenia",
         "📝 Tipérsky denník",
+        "🏆 Leaderboard",
     ]
     section_titles = {
         "⚽ Predikcia": "⚽ Predikcia futbalových zápasov",
@@ -754,6 +758,7 @@ def main() -> None:
         "📈 Grafy": "📈 Vývoj sily a porovnanie",
         "🏥 Zranenia": "🏥 Zranenia hráčov",
         "📝 Tipérsky denník": "📝 Tipérsky denník",
+        "🏆 Leaderboard": "🏆 Leaderboard tipérov",
     }
     current_section = st.session_state.get("active_section_nav") or sections[0]
     if current_section not in sections:
@@ -781,7 +786,7 @@ def main() -> None:
     )
 
     league_names = list(LEAGUES)
-    if active_section != "🏥 Zranenia":
+    if active_section not in ("🏥 Zranenia", "🏆 Leaderboard"):
         active_league = (
             st.segmented_control(
                 "Liga",
@@ -1500,6 +1505,23 @@ def main() -> None:
             st.toast("Účet obnovený na 100.00 €", icon="💶")
             st.rerun()
 
+        nick_c1, nick_c2 = st.columns([5.2, 1.3], vertical_alignment="bottom")
+        nick_val = nick_c1.text_input(
+            "Tvoja prezývka na leaderboarde",
+            value=str(dennik_state.get("nickname", "")),
+            max_chars=24,
+            key="dennik_nickname_input",
+            placeholder="Zadaj svoje meno alebo prezývku...",
+        )
+        if nick_c2.button("💾 Uložiť meno", key="save_nick_dennik_btn", use_container_width=True):
+            clean_nick = _dennik_mod.sanitize_nickname(nick_val, dennik_state["player_id"])
+            dennik_state["nickname"] = clean_nick
+            dennik_state["nickname_set"] = bool(nick_val.strip())
+            _dennik_mod.sync_user_to_leaderboard(dennik_state, force=True)
+            st.session_state["dennik_ls_dirty"] = True
+            st.toast(f"Prezývka uložená: {clean_nick}", icon="🏆")
+            st.rerun()
+
         saved_lookup: dict[tuple[str, str, str, str], dict] = {
             (t.get("league", ""), t.get("home", ""), t.get("away", ""), t.get("match_date", "")): t
             for t in tips
@@ -1694,19 +1716,153 @@ def main() -> None:
                             st.session_state["dennik_ls_dirty"] = True
                             st.rerun()
 
-    if local_storage is not None and st.session_state.pop("dennik_ls_dirty", False):
-        seq = st.session_state.get("dennik_ls_seq", 0) + 1
-        st.session_state["dennik_ls_seq"] = seq
-        payload = json.dumps(
-            {
-                "v": 2,
-                "balance": float(dennik_state["balance"]),
-                "tips": dennik_state["tips"],
-                "settled_ids": dennik_state.get("settled_ids", []),
-            },
-            ensure_ascii=False,
+    elif active_section == "🏆 Leaderboard":
+        _dennik_mod.sync_user_to_leaderboard(dennik_state)
+        st.caption(
+            "Poradie tipérov podľa celkovej bilancie (Zostatok + V hre), zostatku alebo úspešnosti tipov. "
+            "Do rebríčka sa zapojíš zadaním prezývky alebo podaním prvého tipu v Tipérskom denníku."
         )
-        local_storage.setItem("futbal_dennik_state", payload, key=f"ls_save_{seq}")
+
+        lb_n1, lb_n2, lb_n3 = st.columns([3.8, 1.35, 1.35], vertical_alignment="bottom")
+        lb_nick_val = lb_n1.text_input(
+            "Tvoja prezývka v rebríčku",
+            value=str(dennik_state.get("nickname", "")),
+            max_chars=24,
+            key="lb_nickname_input",
+            placeholder="Zadaj svoje meno alebo prezývku...",
+        )
+        if lb_n2.button("💾 Uložiť meno", key="save_nick_lb_btn", type="primary", use_container_width=True):
+            clean_nick = _dennik_mod.sanitize_nickname(lb_nick_val, dennik_state["player_id"])
+            dennik_state["nickname"] = clean_nick
+            dennik_state["nickname_set"] = bool(lb_nick_val.strip())
+            _dennik_mod.sync_user_to_leaderboard(dennik_state, force=True)
+            st.session_state["dennik_ls_dirty"] = True
+            st.toast(f"Prezývka uložená: {clean_nick}", icon="🏆")
+            st.rerun()
+        if lb_n3.button("🔄 Obnoviť", key="refresh_lb_btn", use_container_width=True):
+            _dennik_mod.sync_user_to_leaderboard(dennik_state)
+            st.rerun()
+
+        sort_choice = (
+            st.segmented_control(
+                "Zoradiť podľa",
+                options=["Celková bilancia", "Zostatok", "Úspešnosť"],
+                default="Celková bilancia",
+                key="lb_sort_toggle",
+            )
+            or "Celková bilancia"
+        )
+        sort_key_map = {
+            "Celková bilancia": "total_value",
+            "Zostatok": "balance",
+            "Úspešnosť": "accuracy",
+        }
+        lb_rows = _dennik_mod.load_leaderboard(sort_by=sort_key_map[sort_choice])
+        my_pid = dennik_state["player_id"]
+
+        if not lb_rows:
+            st.info("Na leaderboarde zatiaľ nie je žiadny tipér. Zadaj prezývku vyššie alebo podaj tip v Tipérskom denníku!")
+        else:
+            podium = lb_rows[:3]
+            if podium:
+                pod_cols = st.columns(len(podium))
+                medals = [("🥇 1. miesto", "#facc15"), ("🥈 2. miesto", "#cbd5e1"), ("🥉 3. miesto", "#fb923c")]
+                for idx_p, p_row in enumerate(podium):
+                    m_lbl, m_col = medals[idx_p]
+                    is_me = p_row.get("player_id") == my_pid
+                    p_nick = html_lib.escape(str(p_row.get("nickname", "Tipér")))
+                    me_tag = " <span style='font-size:12px;color:#38bdf8;'>(Ty)</span>" if is_me else ""
+                    p_profit = float(p_row.get("profit", 0.0))
+                    p_prof_str = f"+{p_profit:.2f} €" if p_profit >= 0 else f"{p_profit:.2f} €"
+                    p_prof_col = "#2dd4bf" if p_profit >= 0 else "#fb7185"
+                    p_bg = "rgba(21,31,50,0.92)" if is_dark else "#ffffff"
+                    p_bd = m_col if is_me else ("rgba(148,163,184,0.22)" if is_dark else "#e2e8f0")
+                    p_txt = "#f8fafc" if is_dark else "#0f172a"
+                    p_mut = "#94a3b8" if is_dark else "#475569"
+                    pod_cols[idx_p].markdown(
+                        f"<div style='background:{p_bg};border:1.5px solid {p_bd};border-radius:12px;padding:12px 14px;'>"
+                        f"<div style='font-size:12.5px;font-weight:700;color:{m_col};'>{m_lbl}</div>"
+                        f"<div style='font-size:18px;font-weight:700;color:{p_txt};margin:4px 0;'>{p_nick}{me_tag}</div>"
+                        f"<div style='font-size:20px;font-weight:700;color:{p_prof_col};'>{float(p_row.get('total_value', 100.0)):.2f} €"
+                        f" <span style='font-size:12.5px;font-weight:600;'>({p_prof_str})</span></div>"
+                        f"<div style='font-size:12px;color:{p_mut};margin-top:4px;'>"
+                        f"Úspešnosť: {int(p_row.get('hits', 0))}/{int(p_row.get('resolved', 0))} "
+                        f"({float(p_row.get('accuracy', 0.0)):.0f}%) · Tipov: {int(p_row.get('total_tips', 0))}</div>"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
+
+            st.markdown("")
+            t_bg = "rgba(21,31,50,0.85)" if is_dark else "#ffffff"
+            t_hdr = "rgba(30,41,59,0.95)" if is_dark else "#f1f5f9"
+            t_hdr_txt = "#94a3b8" if is_dark else "#475569"
+            t_txt = "#f1f5f9" if is_dark else "#0f172a"
+            t_sub = "#e2e8f0" if is_dark else "#334155"
+            t_bd = "rgba(148,163,184,0.14)" if is_dark else "#e2e8f0"
+            t_me_bg = "rgba(56,189,248,0.12)" if is_dark else "#eff6ff"
+
+            rows_html = []
+            for rank, r in enumerate(lb_rows, start=1):
+                is_me = r.get("player_id") == my_pid
+                row_bg = f"background:{t_me_bg};" if is_me else ""
+                nick_esc = html_lib.escape(str(r.get("nickname", "Tipér")))
+                me_pill = (
+                    " <span style='background:#0284c7;color:#fff;padding:1px 6px;border-radius:5px;font-size:11px;'>Ty</span>"
+                    if is_me
+                    else ""
+                )
+                r_profit = float(r.get("profit", 0.0))
+                r_prof_txt = f"+{r_profit:.2f} €" if r_profit >= 0 else f"{r_profit:.2f} €"
+                r_prof_col = "#2dd4bf" if r_profit >= 0 else "#fb7185"
+                r_res = int(r.get("resolved", 0))
+                r_acc = f"{int(r.get('hits', 0))}/{r_res} ({float(r.get('accuracy', 0.0)):.0f}%)" if r_res else "–"
+                rank_disp = "🥇" if rank == 1 else ("🥈" if rank == 2 else ("🥉" if rank == 3 else f"{rank}."))
+                rows_html.append(
+                    f"<tr style='border-bottom:1px solid {t_bd};{row_bg}'>"
+                    f"<td style='padding:9px 8px;text-align:center;font-weight:700;color:{t_txt};'>{rank_disp}</td>"
+                    f"<td style='padding:9px 8px;font-weight:600;color:{t_txt};'>{nick_esc}{me_pill}</td>"
+                    f"<td style='padding:9px 8px;text-align:right;font-weight:700;color:{t_txt};'>{float(r.get('total_value', 100.0)):.2f} €</td>"
+                    f"<td style='padding:9px 8px;text-align:right;font-weight:600;color:{r_prof_col};'>{r_prof_txt}</td>"
+                    f"<td style='padding:9px 8px;text-align:right;color:{t_sub};'>{float(r.get('balance', 100.0)):.2f} €</td>"
+                    f"<td style='padding:9px 8px;text-align:right;color:{t_sub};'>{float(r.get('in_play', 0.0)):.2f} €</td>"
+                    f"<td style='padding:9px 8px;text-align:center;color:{t_sub};'>{r_acc}</td>"
+                    f"<td style='padding:9px 8px;text-align:center;color:{t_sub};'>{int(r.get('total_tips', 0))}</td>"
+                    f"</tr>"
+                )
+
+            st.markdown(
+                f"<table style='width:100%;border-collapse:collapse;font-size:14px;background:{t_bg};border:1px solid {t_bd};border-radius:10px;overflow:hidden;'>"
+                f"<thead><tr style='background:{t_hdr};color:{t_hdr_txt};'>"
+                f"<th style='padding:9px 8px;text-align:center;'>#</th>"
+                f"<th style='padding:9px 8px;text-align:left;'>Tipér</th>"
+                f"<th style='padding:9px 8px;text-align:right;'>Celkom</th>"
+                f"<th style='padding:9px 8px;text-align:right;'>Zisk / Strata</th>"
+                f"<th style='padding:9px 8px;text-align:right;'>Zostatok</th>"
+                f"<th style='padding:9px 8px;text-align:right;'>V hre</th>"
+                f"<th style='padding:9px 8px;text-align:center;'>Úspešnosť</th>"
+                f"<th style='padding:9px 8px;text-align:center;'>Tipy</th>"
+                f"</tr></thead><tbody>{''.join(rows_html)}</tbody></table>",
+                unsafe_allow_html=True,
+            )
+
+    if st.session_state.pop("dennik_ls_dirty", False):
+        _dennik_mod.sync_user_to_leaderboard(dennik_state)
+        if local_storage is not None:
+            seq = st.session_state.get("dennik_ls_seq", 0) + 1
+            st.session_state["dennik_ls_seq"] = seq
+            payload = json.dumps(
+                {
+                    "v": 2,
+                    "player_id": dennik_state["player_id"],
+                    "nickname": dennik_state["nickname"],
+                    "nickname_set": bool(dennik_state.get("nickname_set", False)),
+                    "balance": float(dennik_state["balance"]),
+                    "tips": dennik_state["tips"],
+                    "settled_ids": dennik_state.get("settled_ids", []),
+                },
+                ensure_ascii=False,
+            )
+            local_storage.setItem("futbal_dennik_state", payload, key=f"ls_save_{seq}")
 
 
 main()

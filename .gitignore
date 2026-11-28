@@ -15,3 +15,8 @@ reports/tables/*
 
 # Screenshoty aplikácie sa robia ručne, tie v Gite zostávajú
 !reports/figures/*.jpg
+
+# Runtime súbory používateľov
+data/leaderboard.json
+data/wallet.json
+data/tips_journal.json
