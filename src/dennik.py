@@ -258,6 +258,34 @@ def save_journal_tips(tips: list[dict], path: Path = TIPS_JOURNAL_JSON) -> None:
     path.write_text(json.dumps(tips, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _read_state(
+    state: dict | None,
+    path: Path,
+    wallet_path: Path,
+) -> tuple[list[dict], float]:
+    if state is not None:
+        tips = state.setdefault("tips", [])
+        bal = round(max(0.0, float(state.get("balance", INITIAL_BALANCE))), 2)
+        return tips, bal
+    return load_journal_tips(path), load_balance(wallet_path)
+
+
+def _write_state(
+    tips: list[dict],
+    balance: float,
+    state: dict | None,
+    path: Path,
+    wallet_path: Path,
+) -> None:
+    clean_bal = round(max(0.0, float(balance)), 2)
+    if state is not None:
+        state["tips"] = tips
+        state["balance"] = clean_bal
+        return
+    save_journal_tips(tips, path)
+    save_balance(clean_bal, wallet_path)
+
+
 def save_fixture_tip(
     *,
     league: str,
@@ -272,6 +300,7 @@ def save_fixture_tip(
     kickoff_utc_iso: str = "",
     path: Path = TIPS_JOURNAL_JSON,
     wallet_path: Path = WALLET_JSON,
+    state: dict | None = None,
 ) -> tuple[bool, str, dict | None]:
     """Uloží alebo aktualizuje tip pre budúci zápas a odráta vklad zo zostatku."""
     if tip_code not in TIP_LABELS:
@@ -281,8 +310,7 @@ def save_fixture_tip(
     if stake_val < 1.0 or stake_val > 100.0:
         return False, "Vklad musí byť od 1.00 € do 100.00 €.", None
 
-    tips = load_journal_tips(path)
-    balance = load_balance(wallet_path)
+    tips, balance = _read_state(state, path, wallet_path)
     now_str = datetime.now().strftime("%d. %m. %Y %H:%M")
 
     for tip in tips:
@@ -305,8 +333,7 @@ def save_fixture_tip(
             tip["odds"] = round(float(odds), 2)
             tip["potential_win"] = round(stake_val * float(odds), 2)
             tip["updated_at"] = now_str
-            save_journal_tips(tips, path)
-            save_balance(new_balance, wallet_path)
+            _write_state(tips, new_balance, state, path, wallet_path)
             return True, "Tip aktualizovaný.", tip
 
     if stake_val > balance:
@@ -332,8 +359,7 @@ def save_fixture_tip(
         "actual_score": None,
     }
     tips.insert(0, entry)
-    save_journal_tips(tips, path)
-    save_balance(new_balance, wallet_path)
+    _write_state(tips, new_balance, state, path, wallet_path)
     return True, "Tip uložený.", entry
 
 
@@ -342,9 +368,10 @@ def cancel_journal_tip(
     path: Path = TIPS_JOURNAL_JSON,
     wallet_path: Path = WALLET_JSON,
     now_utc: datetime | None = None,
+    state: dict | None = None,
 ) -> tuple[bool, str]:
     """Stornuje tip pred začiatkom zápasu a vráti vklad na účet."""
-    tips = load_journal_tips(path)
+    tips, balance = _read_state(state, path, wallet_path)
     target = next((t for t in tips if t.get("id") == tip_id), None)
     if target is None:
         return False, "Tip sa nenašiel."
@@ -352,14 +379,20 @@ def cancel_journal_tip(
         return False, "Zápas už začal alebo bol vyhodnotený – tip už nie je možné stornovať."
 
     refund = round(float(target.get("stake", 0.0)), 2)
-    balance = load_balance(wallet_path)
-    save_balance(round(balance + refund, 2), wallet_path)
-    save_journal_tips([t for t in tips if t.get("id") != tip_id], path)
+    new_tips = [t for t in tips if t.get("id") != tip_id]
+    _write_state(new_tips, round(balance + refund, 2), state, path, wallet_path)
     return True, f"Tip stornovaný, vrátených {refund:.2f} €."
 
 
-def delete_journal_tip(tip_id: str, path: Path = TIPS_JOURNAL_JSON) -> None:
+def delete_journal_tip(
+    tip_id: str,
+    path: Path = TIPS_JOURNAL_JSON,
+    state: dict | None = None,
+) -> None:
     """Odstráni už vyhodnotený tip z histórie denníka (bez zmeny zostatku)."""
+    if state is not None:
+        state["tips"] = [t for t in state.get("tips", []) if t.get("id") != tip_id]
+        return
     tips = [t for t in load_journal_tips(path) if t.get("id") != tip_id]
     save_journal_tips(tips, path)
 
@@ -367,10 +400,10 @@ def delete_journal_tip(tip_id: str, path: Path = TIPS_JOURNAL_JSON) -> None:
 def reset_wallet_and_tips(
     path: Path = TIPS_JOURNAL_JSON,
     wallet_path: Path = WALLET_JSON,
+    state: dict | None = None,
 ) -> None:
     """Obnoví zostatok na 100.00 € a vymaže všetky tipy."""
-    save_balance(INITIAL_BALANCE, wallet_path)
-    save_journal_tips([], path)
+    _write_state([], INITIAL_BALANCE, state, path, wallet_path)
 
 
 def is_tip_hit(tip_code: str, actual_ftr: str) -> bool:
@@ -477,6 +510,7 @@ def resolve_journal_tips(
     wallet_path: Path = WALLET_JSON,
     fetch_espn: bool = True,
     tips_path: Path | None = None,
+    state: dict | None = None,
 ) -> tuple[list[dict], bool]:
     """Automaticky vyhodnotí tipy podľa odohraných zápasov v `matches` alebo ESPN API a pripíše výhru."""
     espn_results: dict[tuple[str, str, str], list[tuple[date, str, str]]] = {}
@@ -486,11 +520,15 @@ def resolve_journal_tips(
     with _JOURNAL_LOCK:
         # Ak sa pracuje so súborom na disku, znova ho načítame pod zámkom,
         # aby súbežný rerun nevyhodnotil ten istý tip dvakrát.
-        if tips_path is not None and tips_path.exists():
-            tips = load_journal_tips(tips_path)
+        if state is not None:
+            tips = state.setdefault("tips", [])
+            balance = round(max(0.0, float(state.get("balance", INITIAL_BALANCE))), 2)
+        else:
+            if tips_path is not None and tips_path.exists():
+                tips = load_journal_tips(tips_path)
+            balance = load_balance(wallet_path)
 
         changed = False
-        balance = load_balance(wallet_path)
         balance_changed = False
 
         for tip in tips:
@@ -541,8 +579,13 @@ def resolve_journal_tips(
                         balance_changed = True
                     changed = True
 
-        if changed and tips_path is not None:
-            save_journal_tips(tips, tips_path)
-        if balance_changed:
-            save_balance(balance, wallet_path)
+        if state is not None:
+            state["tips"] = tips
+            if balance_changed:
+                state["balance"] = balance
+        else:
+            if changed and tips_path is not None:
+                save_journal_tips(tips, tips_path)
+            if balance_changed:
+                save_balance(balance, wallet_path)
         return tips, changed

@@ -665,6 +665,13 @@ def main() -> None:
             if any_ok:
                 st.cache_data.clear()
 
+    if "dennik_state" not in st.session_state:
+        st.session_state["dennik_state"] = {
+            "balance": _dennik_mod.INITIAL_BALANCE,
+            "tips": [],
+        }
+    dennik_state: dict = st.session_state["dennik_state"]
+
     local_storage = None
     if LocalStorage is not None:
         try:
@@ -675,10 +682,15 @@ def main() -> None:
                     parsed_ls = json.loads(raw_ls) if isinstance(raw_ls, str) else raw_ls
                     if isinstance(parsed_ls, dict):
                         if "balance" in parsed_ls:
-                            save_balance(float(parsed_ls["balance"]))
+                            dennik_state["balance"] = round(max(0.0, float(parsed_ls["balance"])), 2)
                         if isinstance(parsed_ls.get("tips"), list):
-                            save_journal_tips(parsed_ls["tips"])
-                st.session_state["dennik_ls_hydrated"] = True
+                            dennik_state["tips"] = parsed_ls["tips"]
+                    st.session_state["dennik_ls_hydrated"] = True
+                else:
+                    checks = st.session_state.get("dennik_ls_checks", 0) + 1
+                    st.session_state["dennik_ls_checks"] = checks
+                    if checks >= 2:
+                        st.session_state["dennik_ls_hydrated"] = True
         except Exception:
             local_storage = None
 
@@ -1384,17 +1396,17 @@ def main() -> None:
             "Zadaj vklad (1–100 €) a vyber tip. Pred začiatkom zápasu môžeš tip stornovať a vklad sa ti vráti."
         )
 
-        tips = load_journal_tips()
+        tips = dennik_state["tips"]
         if tips:
             matches_by_lg: dict[str, pd.DataFrame] = {}
             for lg in {t.get("league") for t in tips if t.get("league") in LEAGUES and t.get("actual_ftr") is None}:
                 _, _, lg_matches, _ = load_data(lg)
                 matches_by_lg[lg] = lg_matches
-            tips, changed = resolve_journal_tips(tips, matches_by_lg, tips_path=_dennik_mod.TIPS_JOURNAL_JSON)
+            tips, changed = resolve_journal_tips(tips, matches_by_lg, state=dennik_state)
             if changed:
                 st.session_state["dennik_ls_dirty"] = True
 
-        balance = load_balance()
+        balance = float(dennik_state["balance"])
         in_play = round(sum(float(t.get("stake", 0.0)) for t in tips if t.get("actual_ftr") is None), 2)
         resolved_tips = [t for t in tips if t.get("actual_ftr") in ("H", "D", "A")]
         hits = sum(1 for t in resolved_tips if is_tip_hit(t.get("tip_code", ""), t.get("actual_ftr", "")))
@@ -1428,7 +1440,7 @@ def main() -> None:
             unsafe_allow_html=True,
         )
         if w_c2.button("🔄 Reset (100 €)", key="reset_wallet_btn", help="Obnoviť zostatok na 100.00 € a vymazať tipy", use_container_width=True):
-            reset_wallet_and_tips()
+            reset_wallet_and_tips(state=dennik_state)
             st.session_state["dennik_ls_dirty"] = True
             st.toast("Účet obnovený na 100.00 €", icon="💶")
             st.rerun()
@@ -1534,7 +1546,7 @@ def main() -> None:
                             use_container_width=True,
                         ):
                             if is_sel and existing_tip:
-                                ok, msg = cancel_journal_tip(existing_tip["id"])
+                                ok, msg = cancel_journal_tip(existing_tip["id"], state=dennik_state)
                                 if ok:
                                     st.session_state["dennik_ls_dirty"] = True
                                 st.toast(msg, icon="💶" if ok else "⚠️")
@@ -1550,6 +1562,7 @@ def main() -> None:
                                     stake=stake_val,
                                     odds=f_odds,
                                     kickoff_utc_iso=fx.get("kickoff_utc_iso", ""),
+                                    state=dennik_state,
                                 )
                                 if ok:
                                     st.session_state["dennik_ls_dirty"] = True
@@ -1568,7 +1581,7 @@ def main() -> None:
                             help="Stornovať tip pred začiatkom zápasu a vrátiť vklad",
                             use_container_width=True,
                         ):
-                            ok, msg = cancel_journal_tip(existing_tip["id"])
+                            ok, msg = cancel_journal_tip(existing_tip["id"], state=dennik_state)
                             if ok:
                                 st.session_state["dennik_ls_dirty"] = True
                             st.toast(msg, icon="💶" if ok else "⚠️")
@@ -1613,7 +1626,7 @@ def main() -> None:
                     if actual is None:
                         if cancellable_row:
                             if c_del.button("✕ Stornovať", key=f"cancel_journal_{tid}", help="Vráti vklad na účet", use_container_width=True):
-                                ok, msg = cancel_journal_tip(tid)
+                                ok, msg = cancel_journal_tip(tid, state=dennik_state)
                                 if ok:
                                     st.session_state["dennik_ls_dirty"] = True
                                 st.toast(msg, icon="💶" if ok else "⚠️")
@@ -1622,7 +1635,7 @@ def main() -> None:
                             c_del.caption("🔒 Prebieha")
                     else:
                         if c_del.button("🗑️ Zmazať", key=f"del_journal_{tid}", help="Odstrániť z histórie", use_container_width=True):
-                            delete_journal_tip(tid)
+                            delete_journal_tip(tid, state=dennik_state)
                             st.session_state["dennik_ls_dirty"] = True
                             st.rerun()
 
@@ -1630,7 +1643,7 @@ def main() -> None:
         seq = st.session_state.get("dennik_ls_seq", 0) + 1
         st.session_state["dennik_ls_seq"] = seq
         payload = json.dumps(
-            {"balance": load_balance(), "tips": load_journal_tips()},
+            {"balance": float(dennik_state["balance"]), "tips": dennik_state["tips"]},
             ensure_ascii=False,
         )
         local_storage.setItem("futbal_dennik_state", payload, key=f"ls_save_{seq}")
