@@ -667,6 +667,7 @@ def main() -> None:
 
     if "dennik_state" not in st.session_state:
         st.session_state["dennik_state"] = {
+            "v": 2,
             "balance": _dennik_mod.INITIAL_BALANCE,
             "tips": [],
             "settled_ids": [],
@@ -682,17 +683,11 @@ def main() -> None:
                 if raw_ls is not None:
                     parsed_ls = json.loads(raw_ls) if isinstance(raw_ls, str) else raw_ls
                     if isinstance(parsed_ls, dict):
-                        if "balance" in parsed_ls:
-                            dennik_state["balance"] = round(max(0.0, float(parsed_ls["balance"])), 2)
-                        if isinstance(parsed_ls.get("tips"), list):
-                            dennik_state["tips"] = parsed_ls["tips"]
-                        if isinstance(parsed_ls.get("settled_ids"), list):
-                            dennik_state["settled_ids"] = parsed_ls["settled_ids"]
-                        else:
-                            dennik_state["settled_ids"] = [
-                                t["id"] for t in dennik_state["tips"]
-                                if t.get("id") and t.get("actual_ftr") is not None
-                            ]
+                        migrated_state, was_migrated = _dennik_mod.migrate_legacy_dennik_state(parsed_ls)
+                        dennik_state.clear()
+                        dennik_state.update(migrated_state)
+                        if was_migrated:
+                            st.session_state["dennik_ls_dirty"] = True
                     st.session_state["dennik_ls_hydrated"] = True
                 else:
                     checks = st.session_state.get("dennik_ls_checks", 0) + 1
@@ -1652,6 +1647,7 @@ def main() -> None:
         st.session_state["dennik_ls_seq"] = seq
         payload = json.dumps(
             {
+                "v": 2,
                 "balance": float(dennik_state["balance"]),
                 "tips": dennik_state["tips"],
                 "settled_ids": dennik_state.get("settled_ids", []),

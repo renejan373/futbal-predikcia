@@ -405,7 +405,63 @@ def reset_wallet_and_tips(
     """Obnoví zostatok na 100.00 € a vymaže všetky tipy."""
     if state is not None:
         state["settled_ids"] = []
+        state["v"] = 2
     _write_state([], INITIAL_BALANCE, state, path, wallet_path)
+
+
+def migrate_legacy_dennik_state(parsed_ls: dict) -> tuple[dict, bool]:
+    """Zmigruje starý stav denníka z LocalStorage na v2 bez zdvojených výhier."""
+    raw_tips = parsed_ls.get("tips")
+    tips_in = raw_tips if isinstance(raw_tips, list) else []
+
+    seen_ids: set[str] = set()
+    tips: list[dict] = []
+    for t in tips_in:
+        if not isinstance(t, dict):
+            continue
+        tid = t.get("id")
+        if tid and tid in seen_ids:
+            continue
+        if tid:
+            seen_ids.add(tid)
+        tips.append(dict(t))
+
+    settled_ids: set[str] = set(parsed_ls.get("settled_ids", [])) if isinstance(parsed_ls.get("settled_ids"), list) else set()
+    for t in tips:
+        actual = t.get("actual_ftr")
+        if actual in ("H", "D", "A"):
+            stake_v = float(t.get("stake", 0.0))
+            odds_v = float(t.get("odds", 1.0))
+            t["payout"] = round(stake_v * odds_v, 2) if (stake_v > 0 and is_tip_hit(t.get("tip_code", ""), actual)) else 0.0
+            if t.get("id"):
+                settled_ids.add(t["id"])
+
+    raw_bal = parsed_ls.get("balance", INITIAL_BALANCE)
+    try:
+        balance = round(max(0.0, float(raw_bal)), 2)
+    except (TypeError, ValueError):
+        balance = INITIAL_BALANCE
+
+    version = int(parsed_ls.get("v", 1)) if str(parsed_ls.get("v", 1)).isdigit() else 1
+    migrated = False
+    if version < 2:
+        total_stakes = sum(float(t.get("stake", 0.0)) for t in tips)
+        total_payouts = sum(
+            float(t.get("payout") or 0.0)
+            for t in tips
+            if t.get("actual_ftr") in ("H", "D", "A")
+        )
+        recomputed = round(max(0.0, INITIAL_BALANCE - total_stakes + total_payouts), 2)
+        if balance > recomputed:
+            balance = recomputed
+        migrated = True
+
+    return {
+        "v": 2,
+        "balance": balance,
+        "tips": tips,
+        "settled_ids": sorted(settled_ids),
+    }, migrated
 
 
 def is_tip_hit(tip_code: str, actual_ftr: str) -> bool:
